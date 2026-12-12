@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>성씨 본관 지도</title>
-<meta name="claude:search" content="이름이나 성씨를 넣고 본관을 고르면, 2015년 인구주택총조사의 전국·시도별 정확한 인구와 시군구별 인구 구간을 남한 지도에 색으로 보여주는 도구입니다. 붉은 도장 모양의 한자 성씨, 전국 인구·순위·비율, 시도별 인구 막대, 본관별 비교 막대가 함께 나옵니다. 성씨 분포 지도, 본관 찾기, 족보 앱의 첫 화면에 해당합니다.">
+<meta name="claude:search" content="이름이나 성씨를 넣고 본관을 고르면, 2015년 인구주택총조사의 성씨 153개·본관 1,011개 전국·시도별 정확한 인구와 시군구별 인구 구간을 남한 지도에 색으로 보여주는 도구입니다. 붉은 도장 모양의 한자 성씨, 전국 인구·순위·비율, 시도별 인구 막대, 본관별 비교 막대가 함께 나옵니다. 성씨 분포 지도, 본관 찾기, 족보 앱의 첫 화면에 해당합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=Noto+Serif+KR:wght@700;900&display=swap">
@@ -40,6 +40,9 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .chip{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid color-mix(in srgb,var(--topink) 45%,transparent);background:transparent;color:var(--topink);cursor:pointer}
 .chip[aria-pressed=true]{background:var(--topink);color:var(--top);border-color:var(--topink);font-weight:600}
 .note{font-size:14px;color:var(--topmute)}
+#clanPick{height:44px;max-width:100%}
+.lnk{font:inherit;font-size:15px;padding:0;border:0;background:none;color:inherit;text-align:start;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.lnk:hover{text-decoration-color:var(--accent)}
 .msg{margin-top:12px;color:#ffd35a;min-height:1.55em}
 main.band{padding-top:clamp(20px,3vw,40px)}
 .grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
@@ -134,11 +137,11 @@ footer p{color:var(--ink);font-weight:600}
  <div class="wrap">
   <p>자료와 유의할 점</p>
   <ul>
-   <li>정확한 인구: KOSIS <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&amp;tblId=DT_1IN15SB">성씨ㆍ본관별 인구 - 시군구</a>(DT_1IN15SB), 2015 인구주택총조사. 성씨 153개의 전국·시도 값이에요.</li>
+   <li>정확한 인구: KOSIS <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&amp;tblId=DT_1IN15SB">성씨ㆍ본관별 인구 - 시군구</a>(DT_1IN15SB), 2015 인구주택총조사. 성씨 153개와 본관 1,011개의 전국·시도 값이에요.</li>
    <li>시군구 인구 구간: 국가데이터처(옛 통계청) SGIS 성씨분포 <a href="https://www.data.go.kr/data/15143907/fileData.do">성씨인구</a>·<a href="https://www.data.go.kr/data/15143908/fileData.do">본관인구</a>. 공공데이터포털, 이용허락 제한 없음. 인구가 많은 51개 성씨와 98개 본관만 있고, 숫자 대신 "1만~10만 명" 같은 구간으로만 공개돼요.</li>
    <li>지도: 통계청 센서스용 행정구역경계 2013년판(southkorea-maps 단순화본).</li>
-   <li>본관별 정확한 인구는 아직 넣지 않았어요. KOSIS에서 본관(2레벨)까지 받으면 들어가요.</li>
-   <li>인원이 적은 시도 칸은 KOSIS가 공개하지 않아 "비공개"로 표시해요. 따로 집계되지 않은 성씨는 "기타"로 묶여 있어요.</li>
+   <li>SGIS 본관 이름은 KOSIS와 조금 달라요. 예를 들어 SGIS의 ‘진주(진양)’은 KOSIS의 진주·진양 두 본관을 합친 자료라, 이런 본관은 시군구 지도가 합계로 나와요.</li>
+   <li>인원이 적은 시도 칸은 KOSIS가 공개하지 않아 "비공개"로 표시해요. 따로 집계되지 않은 성씨와 본관은 "기타"로 묶여 있어요.</li>
    <li>"설(?)"은 KOSIS 파일에 한자가 물음표로 저장된 성씨예요. 한글 파일 형식(CP949)에 없는 한자라 그래요.</li>
    <li>시군구·시도 이름은 2015년 기준이에요(강원도, 전라북도, 인천 남구 등). 청주시 4개 구는 2014년 통합 전 경계라 한 덩어리로 그렸어요.</li>
   </ul>
@@ -181,9 +184,14 @@ function prepare() {
   RSIDO = S.regions.map(r => X ? X.cols.indexOf(r.split(' ')[0]) : -1);
 }
 
+// 성씨의 KOSIS 본관(기타 포함)을 인구 많은 순으로
+function clansOf(s) {
+  return X ? X.clans.filter(x => same(x, s)).sort((a, b) => (b.n[0] || 0) - (a.n[0] || 0)) : [];
+}
+
 function current() {
   const it = LIST.find(x => same(x, state));
-  const cl = state.c ? S.clans.find(x => same(x, state) && x.c === state.c) || null : null;
+  const cl = state.c ? S.clans.find(x => same(x, state) && (x.x || [x.c]).includes(state.c)) || null : null;
   const xc = state.c && X ? X.clans.find(x => same(x, state) && x.c === state.c) || null : null;
   const d = state.c ? (cl ? cl.d : null) : (it.sn ? it.sn.d : null);
   const vec = state.c ? (xc ? xc.n : null) : it.ex;
@@ -215,10 +223,26 @@ function renderControls(it) {
   const label = opts.some(x => x.k !== state.k) ? '성씨' : '한자';
   $('hanja').innerHTML = opts.length > 1
     ? `<span class="cl">${label}</span>` + opts.map(x => chip('h', x.k + '|' + x.h, same(x, state), hlabel(x))).join('') : '';
-  const names = [...new Set([...S.clans.filter(x => same(x, state)).map(x => x.c), ...(X ? X.clans.filter(x => same(x, state)).map(x => x.c) : [])])];
-  $('clans').innerHTML = '<span class="cl">본관</span>' + chip('c', '', !state.c, '성씨 전체')
-    + names.map(c => chip('c', c, c === state.c, c)).join('')
-    + (names.length ? '' : '<span class="note">이 성씨는 본관별 자료가 아직 없어요</span>');
+  const xs = clansOf(state);
+  let html;
+  if (xs.length) {
+    const named = xs.filter(x => x.c !== '기타');
+    const top = named.slice(0, 10).map(x => x.c);
+    if (state.c && !top.includes(state.c)) top.push(state.c);
+    html = `<span class="cl">본관 ${named.length}개</span>` + chip('c', '', !state.c, '성씨 전체')
+      + top.map(c => chip('c', c, c === state.c, c === '기타' ? '그 밖의 본관' : c)).join('');
+    if (xs.length > 10) {
+      const all = [...named].sort((a, b) => a.c.localeCompare(b.c, 'ko')).concat(xs.filter(x => x.c === '기타'));
+      html += `<select id="clanPick" aria-label="다른 본관 고르기"><option value="">다른 본관 고르기</option>`
+        + all.map(x => `<option value="${esc(x.c)}">${esc(x.c === '기타' ? '그 밖의 본관(기타)' : x.c)} · ${esc(man(x.n[0]))}</option>`).join('') + '</select>';
+    }
+  } else {
+    const names = S.clans.filter(x => same(x, state)).map(x => x.c);
+    html = '<span class="cl">본관</span>' + chip('c', '', !state.c, '성씨 전체')
+      + names.map(c => chip('c', c, c === state.c, c)).join('')
+      + (names.length ? '' : '<span class="note">이 성씨는 본관별 자료가 없어요</span>');
+  }
+  $('clans').innerHTML = html;
   $('pick').value = String(LIST.indexOf(it));
 }
 
@@ -239,18 +263,24 @@ function renderWho(v) {
   const {it} = v;
   $('seal').textContent = it.h === '?' ? it.k : it.h;
   $('seal').className = 'seal' + ((it.h === '?' ? it.k : it.h).length > 1 ? ' two' : '');
-  $('who').textContent = state.c ? `${state.c} ${it.k}씨` : `${it.k}씨`;
-  $('whoSub').textContent = `${hlabel(it)} · ${state.c ? '본관 ' + state.c : '모든 본관을 합친 인구'} · 2015년`;
+  $('who').textContent = !state.c ? `${it.k}씨` : state.c === '기타' ? `${it.k}씨 그 밖의 본관` : `${state.c} ${it.k}씨`;
+  $('whoSub').textContent = `${hlabel(it)} · ${!state.c ? '모든 본관을 합친 인구' : state.c === '기타' ? '따로 집계되지 않은 본관을 합친 인구' : '본관 ' + state.c} · 2015년`;
 
   const figs = [];
   let note = '';
   if (v.vec) {
     figs.push({b: man(v.vec[0]), s: v.vec[0] >= 1e4 ? `전국 ${num(v.vec[0])}명` : '전국 인구', hi: true});
     if (state.c) {
-      const share = it.ex ? v.vec[0] / it.ex[0] : null;
-      if (share != null) figs.push({b: pct(share), s: `${it.k}(${it.h})씨 중`});
-    } else if (it.rank) figs.push({b: `${it.rank}위`, s: `성씨 ${LIST.filter(x => x.ex).length}개 중`});
-    figs.push({b: pct(v.vec[0] / X.total[0]), s: '전체 인구 중'});
+      if (it.ex) figs.push({b: pct(v.vec[0] / it.ex[0]), s: `${it.k}(${it.h})씨 중`});
+      const named = clansOf(it).filter(x => x.c !== '기타');
+      const r = named.findIndex(x => x.c === state.c);
+      figs.push(r >= 0 ? {b: `${r + 1}위`, s: `${it.k}씨 본관 ${named.length}개 중`} : {b: pct(v.vec[0] / X.total[0]), s: '전체 인구 중'});
+      if (v.cl && v.cl.c !== state.c) note = `지도의 시군구 인구 구간은 SGIS가 ‘${v.cl.c}’ 이름으로 공개한 자료예요`
+        + (v.cl.x && v.cl.x.length > 1 ? `(${v.cl.x.join('·')} 본관을 합친 것).` : '.');
+    } else {
+      if (it.rank) figs.push({b: `${it.rank}위`, s: `성씨 ${LIST.filter(x => x.ex).length}개 중`});
+      figs.push({b: pct(v.vec[0] / X.total[0]), s: '전체 인구 중'});
+    }
   } else if (v.d) {
     const cnt = counts(v.d);
     figs.push({b: `${cnt[4] + cnt[5]}곳`, s: '1만 명 넘게 사는 시군구'});
@@ -316,7 +346,7 @@ function renderSido(v) {
   $('sidoBand').hidden = !v.vec;
   if (!v.vec) return;
   const {it} = v;
-  $('sidoH').textContent = `${state.c ? state.c + ' ' : ''}${it.k}(${it.h === '?' ? '?' : it.h})씨 시도별 인구`;
+  $('sidoH').textContent = `${state.c && state.c !== '기타' ? state.c + ' ' : ''}${it.k}(${it.h})씨${state.c === '기타' ? ' 그 밖의 본관' : ''} 시도별 인구`;
   const st = X.cols.slice(1).map((name, j) => ({name, ...sidoStat(v.vec, j + 1)}));
   const max = Math.max(...st.map(s => s.v || 0), 1);
   $('sido').innerHTML = st.sort((a, b) => (b.v ?? -1) - (a.v ?? -1)).map(s => {
@@ -328,16 +358,24 @@ function renderSido(v) {
 
 function renderCmp(v) {
   const {it} = v;
-  const ex = X ? X.clans.filter(x => same(x, it)) : [];
+  const ex = clansOf(it);
   const sg = S.clans.filter(x => same(x, it));
   const band = $('cmpBand');
   $('cmpH').textContent = `${it.k}(${it.h})씨 본관별 비교`;
   if (ex.length >= 2) {
     band.hidden = false;
-    $('cmpSub').textContent = '본관별 전국 인구예요.';
-    const max = Math.max(...ex.map(x => x.n[0] || 0), 1);
-    $('cmp').innerHTML = [...ex].sort((a, b) => (b.n[0] || 0) - (a.n[0] || 0)).map(x =>
-      `<div class="row${x.c === state.c ? ' me' : ''}"><span>${esc(x.c)}</span><span class="bar" style="width:${(x.n[0] || 0) / max * 100}%"></span><span class="n">${x.n[0] == null ? '비공개' : num(x.n[0]) + '명'}</span></div>`).join('');
+    const named = ex.filter(x => x.c !== '기타');
+    const shown = named.slice(0, 15);
+    const mine = named.find(x => x.c === state.c);
+    if (mine && !shown.includes(mine)) shown.push(mine);
+    const rest = ex.filter(x => !shown.includes(x));
+    const restSum = rest.reduce((a, x) => a + (x.n[0] || 0), 0);
+    $('cmpSub').textContent = `본관 ${named.length}개의 전국 인구예요. 인구 많은 순으로 15개까지 보여주고, 이름을 누르면 그 본관으로 바뀌어요.`;
+    const max = Math.max(...shown.map(x => x.n[0] || 0), 1);
+    const total = it.ex ? it.ex[0] : 0;
+    $('cmp').innerHTML = shown.map(x =>
+      `<div class="row${x.c === state.c ? ' me' : ''}"><span><button type="button" class="lnk" data-t="c" data-v="${esc(x.c)}">${esc(x.c)}</button></span><span class="bar" style="width:${(x.n[0] || 0) / max * 100}%"></span><span class="n">${num(x.n[0])}명${total ? `<small>${esc(pct(x.n[0] / total))}</small>` : ''}</span></div>`).join('')
+      + (rest.length ? `<div class="row"><span>나머지 ${rest.length}개</span><span class="bar" style="width:${restSum / max * 100}%;background:var(--bx)"></span><span class="n">${num(restSum)}명${total ? `<small>${esc(pct(restSum / total))} · 기타 포함</small>` : ''}</span></div>` : '');
   } else if (sg.length >= 2) {
     band.hidden = false;
     $('cmpSub').textContent = '본관별 정확한 인구는 아직 없어서, 1,000명 넘게 사는 시군구가 몇 곳인지 세었어요. 시군구 252곳 가운데 많을수록 넓게 퍼져 사는 큰 본관이에요.';
@@ -416,6 +454,10 @@ async function boot() {
     saved.h = String(saved.h || '').normalize('NFC');
     if (LIST.some(x => same(x, saved))) state = {...state, ...saved};
   }
+  if (state.c && X && !clansOf(state).some(x => x.c === state.c)) {
+    const g = S.clans.find(x => same(x, state) && x.c === state.c);
+    state.c = g && g.x ? g.x[0] : '';
+  }
   $('pick').innerHTML = LIST.map((x, i) => `<option value="${i}">${esc(hlabel(x))}</option>`).join('');
   $('name').value = state.name || '';
   msg('');
@@ -425,6 +467,11 @@ async function boot() {
 
   $('name').addEventListener('input', onName);
   $('f').addEventListener('submit', e => e.preventDefault());
+  $('clans').addEventListener('change', e => {
+    if (e.target.id !== 'clanPick' || !e.target.value) return;
+    state.c = e.target.value;
+    save(); render();
+  });
   $('pick').addEventListener('change', e => {
     const x = LIST[+e.target.value];
     if (!x) return;

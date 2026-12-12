@@ -76,8 +76,9 @@ def split_surname(label):
 def read_kosis(sido_names):
     """KOSIS 성씨ㆍ본관별 인구 CSV(코드 없이 받은 것)를 읽는다.
 
-    행은 '성씨, 본관별', '행정구역별', 값 순서다. 2레벨까지 받으면 본관 행이 자기 성씨 행 바로 뒤에 온다.
-    인원이 적은 칸은 KOSIS가 공개하지 않아 행 자체가 없다. 그런 칸은 None으로 둔다.
+    첫 두 열은 '성씨, 본관별', '행정구역별'이고, 값은 머리글에 '2015'가 들어간 열이다
+    (받는 설정에 따라 '항목', '단위' 열이 끼기도 한다). 2레벨까지 받으면 본관 행이 자기 성씨 행 바로 뒤에 온다.
+    인원이 적은 칸은 KOSIS가 공개하지 않는다. 행이 아예 없거나 값이 'X'로 나오는데, 둘 다 None으로 둔다.
     """
     path = RAW / "kosis_DT_1IN15SB_2015.csv"
     if not path.exists():
@@ -89,20 +90,25 @@ def read_kosis(sido_names):
             break
         except UnicodeDecodeError:
             continue
-    rows = list(csv.reader(io.StringIO(text)))[1:]
+    rows = list(csv.reader(io.StringIO(text)))
+    header, rows = rows[0], [r for r in rows[1:] if r]
+    vcol = max(i for i, h in enumerate(header) if "2015" in h)
     cols = ["전국"] + sido_names
     # 같은 이름이 여러 성씨 아래 본관으로 나올 수 있어, 이름이 바뀌거나 '전국' 행이 오면 새 항목으로 본다
     order, vec = [], {}
     last = None
-    for label, region, value in rows:
-        label, region = nfc(label), SIDO_ALIAS.get(region.strip(), region.strip())
+    for row in rows:
+        label, region, value = nfc(row[0]), SIDO_ALIAS.get(row[1].strip(), row[1].strip()), row[vcol].strip()
         if region not in cols:
             raise SystemExit(f"모르는 행정구역: {region}")
         if label != last or region == "전국":
             order.append(label)
             vec[len(order) - 1] = [None] * len(cols)
             last = label
-        vec[len(order) - 1][cols.index(region)] = int(value)
+        if value.isdigit():
+            vec[len(order) - 1][cols.index(region)] = int(value)
+        elif value not in ("X", "-", ""):
+            raise SystemExit(f"모르는 값: {label} {region} {value}")
 
     total = vec[order.index("계")]
     surnames, clans, other = [], [], None
@@ -124,6 +130,11 @@ def read_kosis(sido_names):
             raise SystemExit(f"성씨 앞에 나온 행: {label}")
     if sum(s["n"][0] for s in surnames) + (other[0] if other else 0) != total[0]:
         raise SystemExit("KOSIS 성씨 인구 합계가 전체와 맞지 않음")
+    # 본관(기타 포함)을 더하면 성씨 전국 인구가 되어야 한다
+    for s in surnames:
+        mine = [c["n"][0] for c in clans if c["k"] == s["k"] and c["h"] == s["h"]]
+        if mine and None not in mine and sum(mine) != s["n"][0]:
+            raise SystemExit(f"{s['k']}({s['h']}) 본관 합계 {sum(mine)} ≠ 성씨 인구 {s['n'][0]}")
     return {
         "source": {
             "name": "KOSIS 성씨ㆍ본관별 인구 - 시군구 (DT_1IN15SB), 2015 인구주택총조사",
@@ -216,6 +227,17 @@ def build():
         lost = [(s["k"], s["h"]) for s in surnames if (s["k"], s["h"]) not in have]
         if lost:
             raise SystemExit(f"SGIS 성씨가 KOSIS에 없음: {lost}")
+        # SGIS 본관 이름 '진주(진양)'은 KOSIS의 '진주'와 '진양'을 합친 것이다.
+        # '안동(구)', '남양(당홍계)'처럼 괄호 안이 KOSIS 본관이 아니면 괄호 앞 이름만 잇는다.
+        kc = {}
+        for c in ex["clans"]:
+            kc.setdefault((c["k"], c["h"]), set()).add(c["c"])
+        for c in clans:
+            m = re.fullmatch(r"(.+?)\((.+)\)", c["c"])
+            parts = [m.group(1), m.group(2)] if m else [c["c"]]
+            c["x"] = [p for p in parts if p in kc.get((c["k"], c["h"]), set())]
+            if not c["x"] or c["x"][0] != parts[0]:
+                raise SystemExit(f"SGIS 본관을 KOSIS에서 못 찾음: {c['k']}({c['h']}) {c['c']}")
     (OUT / "stats.json").write_text(json.dumps(stats, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     # 등거리 원통 투영(위도 36도 기준) 후 너비 1000으로 맞춘다
