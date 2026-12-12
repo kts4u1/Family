@@ -241,6 +241,47 @@ def build():
                 raise SystemExit(f"SGIS 본관을 KOSIS에서 못 찾음: {c['k']}({c['h']}) {c['c']}")
     (OUT / "stats.json").write_text(json.dumps(stats, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
+    # 먼 섬은 작은 상자(삽입도)에 넣어 본토 가까이 옮긴다. 울릉도와 백령도가 지도를 좌우로
+    # 넓혀 본토가 작게 보이기 때문이다. 위도는 그대로 두고 경도만 옮긴다.
+    #  - 울릉군: 동해안 가까이. 독도는 너무 작아 단순화한 경계 자료에서 빠졌으므로 작은 점으로 그려 울릉군에 넣는다.
+    #  - 옹진군 백령도·대청도·소청도(동경 124.8도 서쪽): 강화도 서쪽 가까이
+    ULLEUNG_DLON, BAENG_DLON = -1.15, 1.2
+    DOKDO_AT = (129.97, 37.45)  # 삽입도 안의 독도 자리(실제는 동경 131.87도, 북위 37.24도)
+    kx36 = math.cos(math.radians(36))
+
+    def moved(geom, dlon, keep=lambda poly: True):
+        polys = geom["coordinates"] if geom["type"] == "MultiPolygon" else [geom["coordinates"]]
+        return [[[[c[0] + dlon, c[1]] for c in ring] for ring in poly] if keep(poly) else poly for poly in polys]
+
+    def far_west(poly):
+        return max(c[0] for c in poly[0]) < 124.8
+
+    insets = []
+    for s in shapes:
+        if s["code"] == "37430":  # 울릉군
+            polys = [poly for g in s["geoms"] for poly in moved(g, ULLEUNG_DLON)]
+            r = 0.013
+            dokdo = [[DOKDO_AT[0] + r * math.cos(a) / kx36, DOKDO_AT[1] + r * math.sin(a)]
+                     for a in (i * math.pi / 6 for i in range(12))]
+            polys.append([dokdo + dokdo[:1]])
+            s["geoms"] = [{"type": "MultiPolygon", "coordinates": polys}]
+            xs = [c[0] for poly in polys for c in poly[0]]
+            ys = [c[1] for poly in polys for c in poly[0]]
+            ux = sum(c[0] for c in polys[0][0]) / len(polys[0][0])
+            box = (min(xs) - 0.05, 37.35, max(xs) + 0.1, max(ys) + 0.04)
+            insets.append({"s": list(SIDO).index("37"), "box": box,
+                           "t": [("울릉도·독도", box[2], box[1], "end", False), ("독도", DOKDO_AT[0], DOKDO_AT[1] - 0.015, "", True)]})
+        elif s["code"] == "23320":  # 옹진군
+            orig = [poly for g in s["geoms"] for poly in moved(g, 0)]
+            far = [moved({"type": "Polygon", "coordinates": poly}, BAENG_DLON)[0] for poly in orig if far_west(poly)]
+            polys = far + [poly for poly in orig if not far_west(poly)]
+            s["geoms"] = [{"type": "MultiPolygon", "coordinates": polys}]
+            xs = [c[0] for poly in far for c in poly[0]]
+            ys = [c[1] for poly in far for c in poly[0]]
+            box = (min(xs) - 0.05, min(ys) - 0.035, max(xs) + 0.05, max(ys) + 0.035)
+            insets.append({"s": list(SIDO).index("23"), "box": box,
+                           "t": [("백령도", (box[0] + box[2]) / 2, box[1], "", False)]})
+
     # 등거리 원통 투영(위도 36도 기준) 후 너비 1000으로 맞춘다
     pts = [
         c
@@ -249,9 +290,10 @@ def build():
         for poly in (g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]])
         for ring in poly
         for c in ring
-    ]
-    lon0, lon1 = min(p[0] for p in pts), max(p[0] for p in pts)
-    lat0, lat1 = min(p[1] for p in pts), max(p[1] for p in pts)
+    ] + [(ins["box"][i], ins["box"][j]) for ins in insets for i in (0, 2) for j in (1, 3)]
+    # 가장자리 상자 선이 잘리지 않게 사방에 조금 여유를 둔다
+    lon0, lon1 = min(p[0] for p in pts) - 0.03, max(p[0] for p in pts) + 0.03
+    lat0, lat1 = min(p[1] for p in pts) - 0.03, max(p[1] for p in pts) + 0.03
     kx = math.cos(math.radians(36))
     scale = 1000 / ((lon1 - lon0) * kx)
     width, height = 1000, round((lat1 - lat0) * scale)
@@ -409,8 +451,18 @@ def build():
     for si, sd in enumerate(sido):
         sd["o"] = chain([k for k, v in owner.items() if si in v and (len(v) == 1 or v[0] != v[1])])
 
+    # 삽입도 상자와 섬 이름. 이름은 그 점 바로 아래에 단다(a가 end면 오른쪽 끝을 맞춤).
+    # 전국 지도에서는 z가 거짓인 이름을, 그 시도를 크게 볼 때는 z가 참인 이름(독도)을 단다.
+    for ins in insets:
+        x0, y0 = proj((ins["box"][0], ins["box"][3]))
+        x1, y1 = proj((ins["box"][2], ins["box"][1]))
+        ins["b"] = [r1(x0), r1(y0), r1(x1), r1(y1)]
+        ins["t"] = [{"t": name, "l": [r1(v) for v in proj((lon, lat))], "a": a, "z": z} for name, lon, lat, a, z in ins["t"]]
+        del ins["box"]
+
     mp = {
         "source": "통계청 센서스용 행정구역경계 2013 (southkorea-maps 단순화본)",
+        "insets": insets,
         "w": width,
         "h": height,
         "shapes": map_shapes,
