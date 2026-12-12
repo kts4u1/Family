@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>성씨 본관 지도</title>
+<meta name="claude:search" content="이름이나 성씨를 넣고 본관을 고르면, 2015년 인구주택총조사에서 같은 성씨·본관이 어느 시군구에 많이 살았는지 남한 시군구 지도에 색으로 보여주는 도구입니다. 붉은 도장 모양의 한자 성씨, 인구 구간별 시군구 수 막대, 본관별 비교 막대가 함께 나옵니다. 성씨 분포 지도, 본관 찾기, 족보 앱의 첫 화면에 해당합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=Noto+Serif+KR:wght@700;900&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1319);--ink:light-dark(#15181d,#e8ebf0);--mute:light-dark(#5a636e,#9ba4af);--line:light-dark(#e2e5ea,#262d37);
+--top:light-dark(#173a6b,#0c1b31);--topink:#ffffff;--topmute:light-dark(#c4d3ea,#98abc7);
+--accent:light-dark(#c8352a,#ff6b57);
+--b0:light-dark(#edf1f7,#1a2330);--b1:light-dark(#cdd9ea,#1f3653);--b2:light-dark(#98b2d5,#29507d);--b3:light-dark(#5b86bf,#3d70ae);--b4:light-dark(#2d5b9a,#6a9bd8);--b5:light-dark(#13305c,#b9d6f6);--bx:light-dark(#f3f3f3,#151a21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.seal{font-family:"Noto Serif KR","Nanum Myeongjo",serif}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 10px}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0}
+h3{font-size:16px;margin:26px 0 10px}
+p{margin:0}
+a{color:inherit}
+header.band{background:var(--top);color:var(--topink);padding-bottom:28px}
+.lede{color:var(--topmute);max-width:62ch}
+form{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end;margin-top:22px}
+.field{display:grid;gap:4px}
+.field label{font-size:14px;color:var(--topmute)}
+input,select{font:inherit;font-size:16px;height:46px;padding:0 14px;border-radius:8px;border:1px solid transparent;background:#fff;color:#15181d}
+input{width:min(240px,100%)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #ffd35a;outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.chips:empty{display:none}
+.cl{font-size:14px;color:var(--topmute);margin-right:4px}
+.chip{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid color-mix(in srgb,var(--topink) 45%,transparent);background:transparent;color:var(--topink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--topink);color:var(--top);border-color:var(--topink);font-weight:600}
+.note{font-size:14px;color:var(--topmute)}
+.msg{margin-top:12px;color:#ffd35a;min-height:1.55em}
+main.band{padding-top:clamp(20px,3vw,40px)}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.hover{font-size:15px;color:var(--mute);min-height:3.2em}
+.hover b{color:var(--ink)}
+svg{display:block;width:100%;height:auto;max-height:78vh}
+#map path{stroke:var(--bg);stroke-width:.7;stroke-linejoin:round;cursor:pointer}
+#map path.b0{fill:var(--b0)}#map path.b1{fill:var(--b1)}#map path.b2{fill:var(--b2)}#map path.b3{fill:var(--b3)}#map path.b4{fill:var(--b4)}#map path.b5{fill:var(--b5)}#map path.bx{fill:var(--bx)}
+#map path.on{stroke:var(--accent);stroke-width:2.4}
+.who{display:flex;gap:18px;align-items:center}
+.seal{flex:none;width:92px;height:92px;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:58px;font-weight:900;border-radius:10px;box-shadow:inset 0 0 0 4px var(--accent),inset 0 0 0 6px rgba(255,255,255,.75)}
+.sub{color:var(--mute);margin-top:6px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:24px;border-top:1px solid var(--line);padding-top:18px}
+.fig b{display:block;font-size:clamp(30px,4vw,40px);line-height:1.05;font-family:"Noto Serif KR",serif}
+.fig span{font-size:14px;color:var(--mute)}
+ol{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+ol button{font:inherit;font-size:15px;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+ol button:hover{border-color:var(--accent)}
+.more{font-size:14px;color:var(--mute);align-self:center}
+.tag{font-size:15px;padding:8px 12px;border-radius:8px;background:light-dark(#eef2f7,#1a2330)}
+.more:first-child,.tag+.more{flex-basis:100%}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.6em;gap:10px;align-items:center;font-size:15px;padding:3px 0}
+.row .bar{height:18px;border-radius:3px}
+.row .n{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.row.me{font-weight:600}.row.me .n{color:var(--ink)}
+.cmp .bar{background:var(--b3)}.cmp .me .bar{background:var(--accent)}
+.cmp{max-width:760px;margin-top:16px}
+.cmp .row{grid-template-columns:7em minmax(0,1fr) auto}
+.cmp .n{white-space:nowrap}
+section.band{border-top:1px solid var(--line)}
+section .sub{max-width:62ch}
+footer.band{background:light-dark(#f4f6f9,#141920);color:var(--mute);font-size:14px}
+footer ul{margin:10px 0 0;padding-left:1.2em;display:grid;gap:4px;max-width:80ch}
+footer p{color:var(--ink);font-weight:600}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}svg{max-height:none}}
+@media(prefers-reduced-motion:no-preference){.row .bar,#map path{transition:fill .25s,width .25s}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>성씨·본관 지도</h1>
+  <p class="lede">이름을 넣고 본관을 고르면, 2015년 인구주택총조사에서 같은 성씨·본관이 어느 시군구에 많이 살았는지 보여줘요.</p>
+  <form id="f">
+   <div class="field"><label for="name">이름</label><input id="name" autocomplete="off" placeholder="예: 김민준"></div>
+   <div class="field"><label for="pick">또는 성씨 목록에서</label><select id="pick"><option value="">불러오는 중…</option></select></div>
+  </form>
+  <div id="hanja" class="chips"></div>
+  <div id="clans" class="chips"></div>
+  <p id="msg" class="msg" role="status">자료를 불러오는 중이에요…</p>
+ </div>
+</header>
+<main class="band">
+ <div class="wrap grid">
+  <div>
+   <p id="hover" class="hover">지도에서 시군구를 누르면 인구 구간이 보여요.</p>
+   <svg id="map" role="img" aria-label="시군구별 인구 구간 지도"></svg>
+  </div>
+  <aside>
+   <div class="who"><div class="seal" id="seal" aria-hidden="true"></div><div><h2 id="who"></h2><p class="sub" id="whoSub"></p></div></div>
+   <div class="figs">
+    <div class="fig"><b id="f4">–</b><span>1만 명 넘게 사는 시군구</span></div>
+    <div class="fig"><b id="f3">–</b><span>1,000명 넘게 사는 시군구</span></div>
+   </div>
+   <h3 id="topH">가장 많이 사는 곳</h3>
+   <ol id="top"></ol>
+   <h3>인구 구간별 시군구 수 <span class="note" style="color:var(--mute)">(지도 색과 같아요)</span></h3>
+   <div id="bars"></div>
+  </aside>
+ </div>
+</main>
+<section class="band" id="cmpBand" hidden>
+ <div class="wrap">
+  <h2 id="cmpH">본관별 비교</h2>
+  <p class="sub">본관마다 1,000명 넘게 사는 시군구가 몇 곳인지 세었어요. 시군구 252곳 가운데 많을수록 넓게 퍼져 사는 큰 본관이에요.</p>
+  <div id="cmp" class="cmp"></div>
+ </div>
+</section>
+<footer class="band">
+ <div class="wrap">
+  <p>자료와 유의할 점</p>
+  <ul>
+   <li>인구: 국가데이터처(옛 통계청) SGIS 성씨분포 <a href="https://www.data.go.kr/data/15143907/fileData.do">성씨인구</a>·<a href="https://www.data.go.kr/data/15143908/fileData.do">본관인구</a>, 2015 인구주택총조사. 공공데이터포털, 이용허락 제한 없음.</li>
+   <li>지도: 통계청 센서스용 행정구역경계 2013년판(southkorea-maps 단순화본).</li>
+   <li>인구는 정확한 숫자가 아니라 "1만~10만 명" 같은 구간으로만 공개돼요.</li>
+   <li>인구가 많은 51개 성씨와 98개 본관만 들어 있어요.</li>
+   <li>시군구 이름은 2015년 기준이에요(강원도, 인천 남구 등).</li>
+   <li>청주시 4개 구는 2014년 통합 전 경계라 한 덩어리로 그렸고, 그중 가장 높은 구간으로 칠했어요.</li>
+  </ul>
+ </div>
+</footer>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY = 'family.surnameMap.v1';
+const COMPOUND = ['남궁','제갈','선우','황보','독고','사공','서문','동방'];
+let S = null, M = null, picked = -1;
+let state = {k:'김', h:'金', c:'김해', name:''};
+
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) } catch { return null } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)) } catch {} };
+const msg = t => { $('msg').textContent = t };
+const getJSON = async url => { const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status); return r.json() };
+const chip = (t, v, on, label) => `<button type="button" class="chip" data-t="${t}" data-v="${esc(v)}" aria-pressed="${on}">${esc(label)}</button>`;
+const bucketOf = (d, idx) => Math.max(...idx.map(r => d[r] === '-' ? -1 : +d[r]));
+
+function current() {
+  const sn = S.surnames.find(x => x.k === state.k && x.h === state.h);
+  const cl = state.c ? S.clans.find(x => x.k === state.k && x.h === state.h && x.c === state.c) : null;
+  return {sn, cl, d: (cl || sn).d};
+}
+
+function drawMap() {
+  const svg = $('map');
+  svg.setAttribute('viewBox', `0 0 ${+M.w} ${+M.h}`);
+  svg.innerHTML = M.shapes.map((s, i) => `<path data-i="${i}" d="${esc(s.d)}"/>`).join('');
+}
+
+function render() {
+  const {sn, cl, d} = current();
+  const same = S.surnames.filter(x => x.k === state.k);
+  $('hanja').innerHTML = same.length > 1
+    ? '<span class="cl">한자</span>' + same.map(x => chip('h', x.h, x.h === state.h, `${x.k}(${x.h})`)).join('') : '';
+  const cls = S.clans.filter(x => x.k === state.k && x.h === state.h);
+  $('clans').innerHTML = '<span class="cl">본관</span>' + chip('c', '', !state.c, '성씨 전체')
+    + cls.map(x => chip('c', x.c, x.c === state.c, x.c)).join('')
+    + (cls.length ? '' : '<span class="note">이 성씨는 본관별 자료가 없어요</span>');
+  $('pick').value = String(S.surnames.indexOf(sn));
+
+  const paths = $('map').children;
+  M.shapes.forEach((s, i) => {
+    const b = bucketOf(d, s.r);
+    paths[i].setAttribute('class', (b < 0 ? 'bx' : 'b' + b) + (i === picked ? ' on' : ''));
+  });
+
+  $('seal').textContent = sn.h;
+  $('who').textContent = cl ? `${cl.c} ${sn.k}씨` : `${sn.k}씨 전체`;
+  $('whoSub').textContent = `${sn.k}(${sn.h}) · ${cl ? '본관 ' + cl.c : '모든 본관을 합친 인구'} · 2015년`;
+
+  const cnt = [0, 0, 0, 0, 0, 0];
+  for (const c of d) if (c !== '-') cnt[+c]++;
+  $('f4').textContent = `${cnt[4] + cnt[5]}곳`;
+  $('f3').textContent = `${cnt[3] + cnt[4] + cnt[5]}곳`;
+
+  const top = Math.max(...[...d].map(c => c === '-' ? -1 : +c));
+  const tops = [...d].map((c, i) => c === String(top) ? i : -1).filter(i => i >= 0);
+  $('topH').textContent = `가장 많이 사는 곳 · ${S.buckets[top]}`;
+  if (tops.length <= 12) {
+    $('top').innerHTML = tops.map(i => `<li><button type="button" data-r="${i}">${esc(S.regions[i])}</button></li>`).join('');
+  } else {
+    const bySido = {};
+    for (const i of tops) { const sd = S.regions[i].split(' ')[0]; bySido[sd] = (bySido[sd] || 0) + 1; }
+    const list = Object.entries(bySido).sort((a, b) => b[1] - a[1]);
+    $('topH').textContent = `${S.buckets[top]}인 시군구 ${tops.length}곳 · 시도별`;
+    $('top').innerHTML = list.map(([sd, n]) => `<li class="tag">${esc(sd)} <b>${n}곳</b></li>`).join('')
+      + '<li class="more">구간이 넓어 이 안에서는 순위를 매길 수 없어요.</li>';
+  }
+
+  const max = Math.max(...cnt, 1);
+  $('bars').innerHTML = cnt.map((n, b) => ({n, b})).reverse().map(({n, b}) =>
+    `<div class="row"><span>${esc(S.buckets[b])}</span><span class="bar" style="width:${n / max * 100}%;background:var(--b${b})"></span><span class="n">${n}곳</span></div>`).join('');
+
+  const band = $('cmpBand');
+  band.hidden = cls.length < 2;
+  if (cls.length >= 2) {
+    const rows = cls.map(x => ({c: x.c, n3: [...x.d].filter(c => c >= '3' && c !== '-').length, n4: [...x.d].filter(c => c >= '4' && c !== '-').length}))
+      .sort((a, b) => b.n3 - a.n3 || b.n4 - a.n4);
+    $('cmpH').textContent = `${sn.k}(${sn.h})씨 본관별 비교`;
+    $('cmp').innerHTML = rows.map(r =>
+      `<div class="row${r.c === state.c ? ' me' : ''}"><span>${esc(r.c)}</span><span class="bar" style="width:${r.n3 / 252 * 100}%"></span><span class="n">${r.n3}곳 · 1만+ ${r.n4}</span></div>`).join('');
+  }
+}
+
+function showRegion(i) {
+  if (i < 0) return;
+  const {d} = current();
+  const s = M.shapes[i];
+  const parts = s.r.map(r => `<b>${esc(S.regions[r])}</b> ${d[r] === '-' ? '자료 없음' : esc(S.buckets[+d[r]])}`);
+  $('hover').innerHTML = parts.join('<br>');
+}
+
+function pickShape(i) {
+  picked = i;
+  for (const p of $('map').querySelectorAll('.on')) p.classList.remove('on');
+  if (i >= 0) $('map').children[i].classList.add('on');
+  showRegion(i);
+}
+
+function onName() {
+  const v = $('name').value.trim();
+  state.name = v;
+  save();
+  if (!v) { msg(''); return; }
+  const two = v.slice(0, 2);
+  if (COMPOUND.includes(two)) { msg(`‘${two}’씨는 이 자료에 없어요. 인구가 많은 51개 성씨만 들어 있어요.`); return; }
+  const k = v[0];
+  const same = S.surnames.filter(x => x.k === k);
+  if (!same.length) { msg(`‘${k}’씨는 이 자료에 없어요. 인구가 많은 51개 성씨만 들어 있어요.`); return; }
+  msg(same.length > 1 ? `‘${k}’씨는 한자가 ${same.length}가지예요. 맞는 한자를 골라 주세요.` : '');
+  if (state.k !== k) { state.k = k; state.h = same[0].h; state.c = ''; save(); }
+  render();
+}
+
+async function boot() {
+  try {
+    [S, M] = await Promise.all([getJSON('data/stats.json'), getJSON('data/map.json')]);
+  } catch (e) {
+    msg('자료를 불러오지 못했어요. 페이지를 새로 고쳐 주세요.');
+    return;
+  }
+  const saved = load();
+  if (saved && S.surnames.some(x => x.k === saved.k && x.h === saved.h)) state = {...state, ...saved};
+  if (state.c && !S.clans.some(x => x.k === state.k && x.h === state.h && x.c === state.c)) state.c = '';
+  $('pick').innerHTML = S.surnames.map((x, i) => `<option value="${i}">${esc(x.k)}(${esc(x.h)})</option>`).join('');
+  $('name').value = state.name || '';
+  msg('');
+  drawMap();
+  render();
+  if (state.name) onName();
+
+  $('name').addEventListener('input', onName);
+  $('f').addEventListener('submit', e => e.preventDefault());
+  $('pick').addEventListener('change', e => {
+    const x = S.surnames[+e.target.value];
+    if (!x) return;
+    state.k = x.k; state.h = x.h; state.c = '';
+    msg('');
+    save(); render(); showRegion(picked);
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button[data-t]');
+    if (b) {
+      if (b.dataset.t === 'h') { state.h = b.dataset.v; state.c = ''; msg(''); }
+      else state.c = b.dataset.v;
+      save(); render(); showRegion(picked);
+      return;
+    }
+    const r = e.target.closest('button[data-r]');
+    if (r) {
+      const i = M.shapes.findIndex(s => s.r.includes(+r.dataset.r));
+      pickShape(i);
+      $('map').scrollIntoView({block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    }
+  });
+  const svg = $('map');
+  svg.addEventListener('pointerover', e => { const p = e.target.closest('path'); if (p) showRegion(+p.dataset.i) });
+  svg.addEventListener('pointerleave', () => picked >= 0 ? showRegion(picked) : null);
+  svg.addEventListener('click', e => { const p = e.target.closest('path'); if (p) pickShape(+p.dataset.i) });
+}
+
+boot();
+}
+</script>
+</body>
+</html>
