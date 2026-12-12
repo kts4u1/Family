@@ -13,6 +13,7 @@
 --bg:light-dark(#ffffff,#0f1319);--ink:light-dark(#15181d,#e8ebf0);--mute:light-dark(#5a636e,#9ba4af);--line:light-dark(#e2e5ea,#262d37);--soft:light-dark(#eef2f7,#1a2330);
 --top:light-dark(#173a6b,#0c1b31);--topink:#ffffff;--topmute:light-dark(#c4d3ea,#98abc7);
 --accent:light-dark(#c8352a,#ff6b57);
+--edge:light-dark(#3c4654,#b9c3d0);
 --b0:light-dark(#edf1f7,#1a2330);--b1:light-dark(#cdd9ea,#1f3653);--b2:light-dark(#98b2d5,#29507d);--b3:light-dark(#5b86bf,#3d70ae);--b4:light-dark(#2d5b9a,#6a9bd8);--b5:light-dark(#13305c,#b9d6f6);--bx:light-dark(#f0f0f0,#161b22)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -46,16 +47,31 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .msg{margin-top:12px;color:#ffd35a;min-height:1.55em}
 main.band{padding-top:clamp(20px,3vw,40px)}
 .grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
-.modes{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;margin-bottom:10px}
+.mapbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:10px}
+.modes{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
 .modes:empty{display:none}
 .modes button{font:inherit;font-size:15px;min-height:40px;padding:0 14px;border:0;border-radius:7px;background:transparent;color:var(--mute);cursor:pointer}
 .modes button[aria-pressed=true]{background:var(--top);color:#fff;font-weight:600}
 .hover{font-size:15px;color:var(--mute);min-height:3.2em}
 .hover b{color:var(--ink)}
-svg{display:block;width:100%;height:auto;max-height:78vh}
-#map path{stroke:var(--bg);stroke-width:.7;stroke-linejoin:round;cursor:pointer}
+.zoomf{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mute)}
+.zoomf select{height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+svg{display:block;width:100%;height:auto;aspect-ratio:1000/1062;max-height:78vh}
+#map path{stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#shapes path{stroke:var(--bg);stroke-width:.6px;cursor:pointer}
+#shapes path.dim{opacity:.3}
 .b0{fill:var(--b0)}.b1{fill:var(--b1)}.b2{fill:var(--b2)}.b3{fill:var(--b3)}.b4{fill:var(--b4)}.b5{fill:var(--b5)}.bx{fill:var(--bx)}
-#map path.on{stroke:var(--accent);stroke-width:2.4}
+#map.sido #shapes path{stroke-width:1.2px}#map.sido .b0{stroke:var(--b0)}#map.sido .b1{stroke:var(--b1)}#map.sido .b2{stroke:var(--b2)}#map.sido .b3{stroke:var(--b3)}#map.sido .b4{stroke:var(--b4)}#map.sido .b5{stroke:var(--b5)}#map.sido .bx{stroke:var(--bx)}
+#border0,#border,#hov,#sel{fill:none;pointer-events:none}
+#border0{stroke:var(--bg);stroke-width:2.4px}
+#border{stroke:var(--edge);stroke-width:1px}
+#hov{stroke:var(--ink);stroke-width:1.8px}
+#sel{stroke:var(--accent);stroke-width:3px}
+#labels{pointer-events:none;fill:var(--ink);stroke:var(--bg);paint-order:stroke;stroke-linejoin:round;font-weight:600;text-anchor:middle}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;color:var(--mute);margin-top:12px}
+.legend:empty{display:none}
+.legend b{font-weight:600;color:var(--ink);flex-basis:100%}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 18%,transparent)}
 .who{display:flex;gap:18px;align-items:center}
 .seal{flex:none;width:92px;height:92px;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:58px;font-weight:900;border-radius:10px;box-shadow:inset 0 0 0 4px var(--accent),inset 0 0 0 6px rgba(255,255,255,.75)}
 .seal.two{font-size:38px;line-height:1}
@@ -73,6 +89,7 @@ ol button:hover{border-color:var(--accent)}
 .tag+.more,.more:first-child{flex-basis:100%}
 .row{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px;padding:3px 0}
 .row .bar{height:18px;border-radius:3px;background:var(--b3)}
+.row .lnk{justify-self:start}
 .row .n{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
 .row .n small{display:block;font-size:13px}
 .row.me{font-weight:600}.row.me .n{color:var(--ink)}.row.me .bar{background:var(--accent)}
@@ -83,8 +100,9 @@ footer.band{background:light-dark(#f4f6f9,#141920);color:var(--mute);font-size:1
 footer ul{margin:10px 0 0;padding-left:1.2em;display:grid;gap:4px;max-width:80ch}
 footer p{color:var(--ink);font-weight:600}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}svg{max-height:none}}
-@media(max-width:480px){.row{grid-template-columns:6em minmax(0,1fr) auto}}
-@media(prefers-reduced-motion:no-preference){.row .bar,#map path{transition:fill .25s,width .25s}}
+@media(max-width:480px){.row{grid-template-columns:7em minmax(0,1fr) auto}}
+@media(prefers-reduced-motion:no-preference){.row .bar,#shapes path{transition:fill .25s,stroke .25s,width .25s,opacity .25s}#labels text{animation:fadein .2s}}
+@keyframes fadein{from{opacity:0}}
 </style>
 </head>
 <body>
@@ -104,9 +122,13 @@ footer p{color:var(--ink);font-weight:600}
 <main class="band">
  <div class="wrap grid">
   <div>
-   <div id="modes" class="modes" role="group" aria-label="지도 보기"></div>
+   <div class="mapbar">
+    <div id="modes" class="modes" role="group" aria-label="지도 보기"></div>
+    <div class="zoomf"><label for="zoom">지역</label><select id="zoom"><option value="-1">전국</option></select></div>
+   </div>
    <p id="hover" class="hover">지도에서 지역을 누르면 자세한 숫자가 보여요.</p>
-   <svg id="map" role="img" aria-label="성씨·본관 분포 지도"></svg>
+   <svg id="map" role="img" aria-label="성씨·본관 분포 지도"><g id="shapes"></g><path id="border0"/><path id="border"/><path id="hov"/><path id="sel"/><g id="labels"></g></svg>
+   <div id="legend" class="legend"></div>
   </div>
   <aside>
    <div class="who"><div class="seal" id="seal" aria-hidden="true"></div><div><h2 id="who"></h2><p class="sub" id="whoSub"></p></div></div>
@@ -161,6 +183,9 @@ const hlabel = x => x.h === '?' ? `${x.k}(한자 깨짐)` : `${x.k}(${x.h})`;
 const ratioClass = r => r == null ? -1 : RATIO.filter(t => r >= t).length;
 
 let S = null, M = null, X = null, LIST = [], RSIDO = [], picked = -1;
+let zoom = -1, VB = [0, 0, 1000, 1062], anim = 0, MODE = '';
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sidoIdx = name => M.sido.findIndex(s => s.n === name);
 let state = {k: '김', h: '金', c: '', name: '', mode: ''};
 
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) } catch { return null } };
@@ -211,9 +236,93 @@ function sidoStat(vec, i) {
 }
 
 function drawMap() {
-  const svg = $('map');
-  svg.setAttribute('viewBox', `0 0 ${+M.w} ${+M.h}`);
-  svg.innerHTML = M.shapes.map((s, i) => `<path data-i="${i}" d="${esc(s.d)}"/>`).join('');
+  setVB([0, 0, +M.w, +M.h]);
+  $('shapes').innerHTML = M.shapes.map((s, i) => `<path data-i="${i}" d="${esc(s.d)}"/>`).join('');
+  $('border0').setAttribute('d', M.border);
+  $('border').setAttribute('d', M.border);
+  $('zoom').innerHTML = '<option value="-1">전국</option>' + M.sido.map((s, i) => `<option value="${i}">${esc(s.n)}</option>`).join('');
+  new ResizeObserver(() => drawLabels()).observe($('map'));
+}
+
+const setVB = vb => { VB = vb; $('map').setAttribute('viewBox', vb.map(v => v.toFixed(1)).join(' ')) };
+
+// 시도 z를 지도 비율 그대로 꽉 차게 보이는 viewBox. z < 0이면 전국
+function zoomBox(z) {
+  const W = +M.w, H = +M.h;
+  if (z < 0) return [0, 0, W, H];
+  const [x0, y0, x1, y1] = M.sido[z].b;
+  const pad = Math.max(x1 - x0, y1 - y0) * 0.08;
+  let w = Math.max(x1 - x0 + 2 * pad, 120), h = y1 - y0 + 2 * pad;
+  if (w / h > W / H) h = w * H / W; else w = h * W / H;
+  return [(x0 + x1 - w) / 2, (y0 + y1 - h) / 2, w, h];
+}
+
+function setZoom(z) {
+  zoom = z;
+  $('zoom').value = String(z);
+  for (const p of $('shapes').children) p.classList.toggle('dim', z >= 0 && M.shapes[+p.dataset.i].s !== z);
+  const to = zoomBox(z), from = VB.slice();
+  cancelAnimationFrame(anim);
+  if (reduced()) { setVB(to); drawLabels(); return; }
+  $('labels').innerHTML = '';
+  const t0 = performance.now();
+  const step = now => {
+    const k = Math.min(1, (now - t0) / 400);
+    const e = k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2;
+    setVB(from.map((f, i) => f + (to[i] - f) * e));
+    if (k < 1) anim = requestAnimationFrame(step); else { anim = 0; drawLabels(); }
+  };
+  anim = requestAnimationFrame(step);
+}
+
+// 지명: 전국이면 시도 이름, 시도를 크게 보면 그 시도의 시군구 이름. 글자가 땅보다 넓거나 겹치면 뺀다.
+function drawLabels() {
+  const g = $('labels');
+  const r = $('map').getBoundingClientRect();
+  if (!r.width || anim) return;
+  const [vx, vy, vw, vh] = VB;
+  const k = Math.min(r.width / vw, r.height / vh);
+  const px = r.width < 480 ? 12 : 13;
+  g.setAttribute('font-size', (px / k).toFixed(2));
+  g.setAttribute('stroke-width', (3 / k).toFixed(2));
+  const area = b => (b[2] - b[0]) * (b[3] - b[1]);
+  const cands = zoom < 0
+    ? M.sido.map((s, i) => ({t: s.t, l: s.l, w: Infinity, p: i === 0 ? Infinity : area(s.b)}))
+    : M.shapes.filter(s => s.s === zoom).map(s => ({t: s.t, l: s.l, w: (s.b[2] - s.b[0]) * k, p: area(s.b)}));
+  cands.sort((a, b) => b.p - a.p);
+  const boxes = [], out = [];
+  for (const c of cands) {
+    const tw = c.t.length * px + 6, th = px * 1.4;
+    if (c.w < tw * 0.7) continue;
+    // 시도 이름은 겹치면 옆이나 위아래로 비켜 본다(서울 옆 인천처럼). 시군구 이름은 제자리에만.
+    const tries = zoom < 0 ? [[0, 0], [-0.6 * tw, 0], [0.6 * tw, 0], [0, -th], [0, th]] : [[0, 0]];
+    for (const [dx, dy] of tries) {
+      const x = (c.l[0] - vx) * k + dx, y = (c.l[1] - vy) * k + dy;
+      const b = [x - tw / 2, y - th / 2, x + tw / 2, y + th / 2];
+      if (boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) continue;
+      boxes.push(b);
+      out.push(`<text x="${(+c.l[0] + dx / k).toFixed(1)}" y="${(+c.l[1] + dy / k).toFixed(1)}" dy="0.35em">${esc(c.t)}</text>`);
+      break;
+    }
+  }
+  g.innerHTML = out.join('');
+}
+
+// 강조 테두리: 시도별 비율 보기에서는 시도 전체, 아니면 그 시군구
+const outline = i => i < 0 ? null : MODE === 'sido' ? M.sido[M.shapes[i].s].o : M.shapes[i].d;
+function setOutline(id, i) {
+  const d = outline(i);
+  if (d) $(id).setAttribute('d', d); else $(id).removeAttribute('d');
+}
+
+const LEGEND = {
+  sgg: ['시군구 인구', ['10명 미만', '10~100명', '100~1천 명', '1천~1만 명', '1만~10만 명', '10만 명 이상'], '자료 없음'],
+  sido: ['시도 인구 중 비율 · 전국 평균과 비교', ['0.5배 미만', '0.5~0.75배', '0.75~0.9배', '평균 수준', '1.1~1.5배', '1.5배 이상'], '비공개'],
+};
+function renderLegend(mode) {
+  const L = LEGEND[mode];
+  $('legend').innerHTML = L ? `<b>${esc(L[0])}</b>` + L[1].map((t, b) => `<span><i style="background:var(--b${b})"></i>${esc(t)}</span>`).join('')
+    + `<span><i style="background:var(--bx)"></i>${esc(L[2])}</span>` : '';
 }
 
 function renderControls(it) {
@@ -247,14 +356,18 @@ function renderControls(it) {
 }
 
 function renderMap(v) {
-  const paths = $('map').children;
+  const paths = $('shapes').children;
   M.shapes.forEach((s, i) => {
     let b;
     if (v.mode === 'sgg') b = Math.max(...s.r.map(r => v.d[r] === '-' ? -1 : +v.d[r]));
     else if (v.mode === 'sido') b = ratioClass(sidoStat(v.vec, RSIDO[s.r[0]]).ratio);
     else b = -1;
-    paths[i].setAttribute('class', (b < 0 ? 'bx' : 'b' + b) + (i === picked ? ' on' : ''));
+    paths[i].setAttribute('class', (b < 0 ? 'bx' : 'b' + b) + (zoom >= 0 && s.s !== zoom ? ' dim' : ''));
   });
+  MODE = v.mode;
+  $('map').classList.toggle('sido', v.mode === 'sido');
+  setOutline('sel', picked);
+  renderLegend(v.mode);
   $('modes').innerHTML = v.modes.length > 1 ? v.modes.map(m =>
     `<button type="button" data-m="${m}" aria-pressed="${m === v.mode}">${m === 'sgg' ? '시군구 인구 구간' : '시도별 비율'}</button>`).join('') : '';
 }
@@ -318,7 +431,7 @@ function renderSide(v) {
       const by = {};
       for (const i of tops) { const sd = S.regions[i].split(' ')[0]; by[sd] = (by[sd] || 0) + 1; }
       $('topH').textContent = `${S.buckets[top]}인 시군구 ${tops.length}곳 · 시도별`;
-      $('top').innerHTML = Object.entries(by).sort((a, b) => b[1] - a[1]).map(([sd, n]) => `<li class="tag">${esc(sd)} <b>${n}곳</b></li>`).join('')
+      $('top').innerHTML = Object.entries(by).sort((a, b) => b[1] - a[1]).map(([sd, n]) => `<li><button type="button" data-z="${sidoIdx(sd)}">${esc(sd)} <b>${n}곳</b></button></li>`).join('')
         + '<li class="more">구간이 넓어 이 안에서는 순위를 매길 수 없어요.</li>';
     }
     $('barsH').textContent = '인구 구간별 시군구 수 (지도 색과 같아요)';
@@ -328,7 +441,7 @@ function renderSide(v) {
     const hi = st.filter(s => s.ratio != null && s.ratio >= RATIO[3]).sort((a, b) => b.ratio - a.ratio);
     $('topH').textContent = '평균보다 많이 사는 시도';
     $('top').innerHTML = hi.length
-      ? hi.map(s => `<li class="tag">${esc(s.name)} <b>${s.ratio.toFixed(1)}배</b></li>`).join('')
+      ? hi.map(s => `<li><button type="button" data-z="${sidoIdx(s.name)}">${esc(s.name)} <b>${s.ratio.toFixed(1)}배</b></button></li>`).join('')
       : '<li class="more">평균보다 1.1배 넘게 많이 사는 시도가 없어요.</li>';
     const cnt = [0, 0, 0, 0, 0, 0];
     for (const s of st) { const c = ratioClass(s.ratio); if (c >= 0) cnt[c]++; }
@@ -351,7 +464,7 @@ function renderSido(v) {
   const max = Math.max(...st.map(s => s.v || 0), 1);
   $('sido').innerHTML = st.sort((a, b) => (b.v ?? -1) - (a.v ?? -1)).map(s => {
     const c = ratioClass(s.ratio);
-    return `<div class="row"><span>${esc(s.name)}</span><span class="bar" style="width:${(s.v || 0) / max * 100}%;background:var(--b${c < 0 ? 'x' : c})"></span>`
+    return `<div class="row"><button type="button" class="lnk" data-z="${sidoIdx(s.name)}">${esc(s.name)}</button><span class="bar" style="width:${(s.v || 0) / max * 100}%;background:var(--b${c < 0 ? 'x' : c})"></span>`
       + `<span class="n">${s.v == null ? '비공개' : num(s.v) + '명'}<small>${s.v == null ? '인원이 적음' : `${pct(s.share)} · 평균의 ${s.ratio.toFixed(1)}배`}</small></span></div>`;
   }).join('');
 }
@@ -410,12 +523,12 @@ function showRegion(i) {
   } else if (v.mode === 'sgg') {
     $('hover').innerHTML = s.r.map(r => `<b>${esc(S.regions[r])}</b> ${v.d[r] === '-' ? '자료 없음' : esc(S.buckets[+v.d[r]])}`).join('<br>');
   }
+  if (i === picked && zoom !== s.s) $('hover').insertAdjacentHTML('beforeend', ` <button type="button" class="lnk" data-z="${s.s}">${esc(M.sido[s.s].t)} 크게 보기</button>`);
 }
 
 function pickShape(i) {
   picked = i;
-  for (const p of $('map').querySelectorAll('.on')) p.classList.remove('on');
-  if (i >= 0) $('map').children[i].classList.add('on');
+  setOutline('sel', i);
   showRegion(i);
 }
 
@@ -480,22 +593,30 @@ async function boot() {
     msg(''); save(); render();
   });
   document.addEventListener('click', e => {
-    const b = e.target.closest('button[data-t],button[data-m],button[data-r]');
+    const b = e.target.closest('button[data-t],button[data-m],button[data-r],button[data-z]');
     if (!b) return;
+    const toMap = () => $('map').getBoundingClientRect().top < 0 && $('map').scrollIntoView({block: 'nearest', behavior: reduced() ? 'auto' : 'smooth'});
+    if (b.dataset.z) { setZoom(+b.dataset.z); toMap(); return; }
     if (b.dataset.t === 'h') { [state.k, state.h] = b.dataset.v.split('|'); state.c = ''; msg(''); }
     else if (b.dataset.t === 'c') state.c = b.dataset.v;
     else if (b.dataset.m) state.mode = b.dataset.m;
     else if (b.dataset.r) {
-      pickShape(M.shapes.findIndex(s => s.r.includes(+b.dataset.r)));
-      $('map').scrollIntoView({block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+      const i = M.shapes.findIndex(s => s.r.includes(+b.dataset.r));
+      if (zoom !== M.shapes[i].s) setZoom(M.shapes[i].s);
+      pickShape(i);
+      toMap();
       return;
     }
     save(); render();
   });
+  $('zoom').addEventListener('change', e => setZoom(+e.target.value));
   const svg = $('map');
-  svg.addEventListener('pointerover', e => { const p = e.target.closest('path'); if (p) showRegion(+p.dataset.i) });
-  svg.addEventListener('pointerleave', () => showRegion(picked));
-  svg.addEventListener('click', e => { const p = e.target.closest('path'); if (p) pickShape(+p.dataset.i) });
+  svg.addEventListener('pointerover', e => {
+    const p = e.target.closest('path[data-i]');
+    if (p) { setOutline('hov', +p.dataset.i); showRegion(+p.dataset.i); }
+  });
+  svg.addEventListener('pointerleave', () => { setOutline('hov', -1); showRegion(picked) });
+  svg.addEventListener('click', e => { const p = e.target.closest('path[data-i]'); if (p) pickShape(+p.dataset.i) });
 }
 
 boot();

@@ -171,12 +171,13 @@ def build():
             if cheongju_group is None:
                 start = len(regions)
                 regions += [f"충청북도 {n}" for n in CHEONGJU_REGIONS]
-                cheongju_group = {"r": list(range(start, start + 4)), "geoms": []}
+                cheongju_group = {"r": list(range(start, start + 4)), "geoms": [], "code": code, "t": "청주시"}
                 shapes.append(cheongju_group)
             cheongju_group["geoms"].append(f["geometry"])
             continue
-        shapes.append({"r": [len(regions)], "geoms": [f["geometry"]]})
-        regions.append(map_name(code, f["properties"]["name"]))
+        name = map_name(code, f["properties"]["name"])
+        shapes.append({"r": [len(regions)], "geoms": [f["geometry"]], "code": code, "t": name.split(" ")[-1]})
+        regions.append(name)
 
     index = {name: i for i, name in enumerate(regions)}
     data_regions = {r["성씨분포시군구명"] for r in surname_rows} | {r["성씨분포시군구명"] for r in clan_rows}
@@ -255,30 +256,166 @@ def build():
     scale = 1000 / ((lon1 - lon0) * kx)
     width, height = 1000, round((lat1 - lat0) * scale)
 
+    def proj(c):
+        return ((c[0] - lon0) * kx * scale, (lat1 - c[1]) * scale)
+
+    def r1(v):
+        return round(v, 1)
+
     def ring_path(ring):
         out, last = [], None
-        for lon, lat in ring:
-            p = (round((lon - lon0) * kx * scale, 1), round((lat1 - lat) * scale, 1))
+        for c in ring:
+            p = tuple(r1(v) for v in proj(c))
             if p != last:
                 out.append(f"{p[0]:g} {p[1]:g}")
                 last = p
         return "M" + " ".join(out) + "Z" if len(out) > 2 else ""
 
-    map_shapes = []
+    def polys_of(s):
+        """모양 하나의 다각형들을 투영 좌표로: [[바깥 고리, 구멍...], ...]"""
+        return [
+            [[proj(c) for c in ring] for ring in poly]
+            for g in s["geoms"]
+            for poly in (g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]])
+        ]
+
+    def area_centroid(ring):
+        a = cx = cy = 0.0
+        for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1]):
+            f = x0 * y1 - x1 * y0
+            a += f
+            cx += (x0 + x1) * f
+            cy += (y0 + y1) * f
+        if abs(a) < 1e-9:
+            return 0.0, ring[0][0], ring[0][1]
+        return abs(a) / 2, cx / (3 * a), cy / (3 * a)
+
+    def spans(polys, y):
+        """가로줄 y가 다각형 안을 지나는 구간들. 맞닿은 구간(이웃 시군구)은 하나로 잇는다."""
+        out = []
+        for poly in polys:
+            xs = sorted(
+                x0 + (y - y0) * (x1 - x0) / (y1 - y0)
+                for ring in poly
+                for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1])
+                if (y0 <= y < y1) or (y1 <= y < y0)
+            )
+            out += [(xs[i], xs[i + 1]) for i in range(0, len(xs) - 1, 2)]
+        out.sort()
+        merged = []
+        for a, b in out:
+            if merged and a - merged[-1][1] < 0.5:
+                merged[-1] = (merged[-1][0], max(merged[-1][1], b))
+            else:
+                merged.append((a, b))
+        return merged
+
+    def label_point(polys):
+        """지명 자리: 넓이 무게중심 높이에서 가장 넓게 안쪽을 지나는 구간의 가운데"""
+        parts = [(area_centroid(poly[0]), poly) for poly in polys]
+        total = sum(a for (a, _, _), _ in parts) or 1
+        cy = sum(a * y for (a, _, y), _ in parts) / total
+        sp = spans(polys, cy)
+        if sp:
+            a, b = max(sp, key=lambda s: s[1] - s[0])
+            return [r1((a + b) / 2), r1(cy)]
+        (_, x, y), _ = max(parts, key=lambda p: p[0][0])
+        return [r1(x), r1(y)]
+
+    def bbox(polys):
+        xs = [x for poly in polys for ring in poly for x, _ in ring]
+        ys = [y for poly in polys for ring in poly for _, y in ring]
+        return [r1(min(xs)), r1(min(ys)), r1(max(xs)), r1(max(ys))]
+
+    sido_codes = list(SIDO)
+    map_shapes, sido_polys = [], [[] for _ in sido_codes]
     for s in shapes:
+        polys = polys_of(s)
+        si = sido_codes.index(s["code"][:2])
+        sido_polys[si] += polys
         d = "".join(
             ring_path(ring)
             for g in s["geoms"]
             for poly in (g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]])
             for ring in poly
         )
-        map_shapes.append({"r": s["r"], "d": d})
+        # 섬이 많은 시군구는 가장 큰 땅덩이에 이름을 단다
+        biggest = max(polys, key=lambda poly: area_centroid(poly[0])[0])
+        map_shapes.append({"r": s["r"], "s": si, "t": s["t"], "l": label_point([biggest]), "b": bbox(polys), "d": d})
+
+    short = ["서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종", "경기", "강원",
+             "충북", "충남", "전북", "전남", "경북", "경남", "제주"]
+    sido = []
+    for si, code in enumerate(sido_codes):
+        polys = sido_polys[si]
+        # 시도 이름은 큰 땅덩이(본토)만 놓고 자리를 잡는다. 먼 섬 때문에 바다 한가운데로 가지 않게.
+        big = max(area_centroid(poly[0])[0] for poly in polys)
+        main = [poly for poly in polys if area_centroid(poly[0])[0] >= big * 0.02]
+        sido.append({"n": SIDO[code], "t": short[si], "l": label_point(main), "b": bbox(polys)})
+
+    # 선분마다 그 선분을 쓰는 시군구들의 시도 번호. 같은 시도 두 곳이 쓰면 [i, i], 바닷가는 [i]
+    owner = {}
+    for s in shapes:
+        si = sido_codes.index(s["code"][:2])
+        for g in s["geoms"]:
+            for poly in (g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]):
+                for ring in poly:
+                    for a, b in zip(ring, ring[1:]):
+                        k = tuple(sorted((tuple(a), tuple(b))))
+                        owner.setdefault(k, []).append(si)
+
+    def chain(segs):
+        """선분들을 이어진 꺾은선으로 묶어 SVG 경로로"""
+        adj = {}
+        for i, (a, b) in enumerate(segs):
+            adj.setdefault(a, []).append(i)
+            adj.setdefault(b, []).append(i)
+        used, lines = set(), []
+
+        def walk(start, out):
+            cur = start
+            while True:
+                nxt = [j for j in adj[cur] if j not in used]
+                if not nxt:
+                    return
+                used.add(nxt[0])
+                a, b = segs[nxt[0]]
+                cur = b if a == cur else a
+                out.append(cur)
+
+        for i, (a, b) in enumerate(segs):
+            if i in used:
+                continue
+            used.add(i)
+            fwd, back = [a, b], []
+            walk(b, fwd)
+            walk(a, back)
+            lines.append(back[::-1] + fwd)
+        out = []
+        for line in lines:
+            pts, last = [], None
+            for c in line:
+                q = tuple(r1(v) for v in proj(c))
+                if q != last:
+                    pts.append("{:g} {:g}".format(*q))
+                    last = q
+            if len(pts) > 1:
+                out.append("M" + " ".join(pts))
+        return "".join(out)
+
+    # 시도 경계선: 서로 다른 시도의 두 시군구가 함께 쓰는 선분
+    border = chain([k for k, v in owner.items() if len(v) == 2 and v[0] != v[1]])
+    # 시도 바깥선: 그 시도만 쓰는 바닷가 선분과 다른 시도와 맞닿은 선분 (시도 보기에서 강조할 때 씀)
+    for si, sd in enumerate(sido):
+        sd["o"] = chain([k for k, v in owner.items() if si in v and (len(v) == 1 or v[0] != v[1])])
 
     mp = {
         "source": "통계청 센서스용 행정구역경계 2013 (southkorea-maps 단순화본)",
         "w": width,
         "h": height,
         "shapes": map_shapes,
+        "sido": sido,
+        "border": border,
     }
     (OUT / "map.json").write_text(json.dumps(mp, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
