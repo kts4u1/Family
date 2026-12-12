@@ -156,6 +156,19 @@ def map_name(code, name):
     return f"{SIDO[code[:2]]} {name}"
 
 
+def write_data(name, obj):
+    """data/<name>.json 과, 파일을 더블클릭해 열 때 쓰는 data/<name>.js 를 함께 쓴다.
+    브라우저는 file:// 에서 fetch 로 JSON 을 읽지 못하지만 <script src> 는 읽는다."""
+    text = json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
+    (OUT / f"{name}.json").write_text(text, encoding="utf-8")
+    js = text.replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+    (OUT / f"{name}.js").write_text(
+        "// scripts/build_data.py 가 만든 파일이에요. 직접 고치지 마세요.\n"
+        f"(window.SURNAME_MAP_DATA = window.SURNAME_MAP_DATA || {{}}).{name} = {js};\n",
+        encoding="utf-8",
+    )
+
+
 def build():
     surname_rows = read_csv("sgis_surname_2015.csv")
     clan_rows = read_csv("sgis_clan_2015.csv")
@@ -239,7 +252,7 @@ def build():
             c["x"] = [p for p in parts if p in kc.get((c["k"], c["h"]), set())]
             if not c["x"] or c["x"][0] != parts[0]:
                 raise SystemExit(f"SGIS 본관을 KOSIS에서 못 찾음: {c['k']}({c['h']}) {c['c']}")
-    (OUT / "stats.json").write_text(json.dumps(stats, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    write_data("stats", stats)
 
     # 먼 섬은 작은 상자(삽입도)에 넣어 본토 가까이 옮긴다. 울릉도와 백령도가 지도를 좌우로
     # 넓혀 본토가 작게 보이기 때문이다. 위도는 그대로 두고 경도만 옮긴다.
@@ -469,12 +482,12 @@ def build():
         "sido": sido,
         "border": border,
     }
-    (OUT / "map.json").write_text(json.dumps(mp, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    write_data("map", mp)
 
     print(f"시군구 {len(regions)}곳, 성씨 {len(surnames)}개, 본관 {len(clans)}개, 지도 {width}x{height}")
     if ex:
         print(f"KOSIS 정확한 인구: 성씨 {len(ex['surnames'])}개, 본관 {len(ex['clans'])}개, 전체 {ex['total'][0]:,}명")
-    for name in ("stats.json", "map.json"):
+    for name in ("stats.json", "map.json", "stats.js", "map.js"):
         print(f"  data/{name}: {(OUT / name).stat().st_size / 1024:.0f} KB")
 
 

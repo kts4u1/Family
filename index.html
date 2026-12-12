@@ -188,6 +188,8 @@ footer p{color:var(--ink);font-weight:600}
   </ul>
  </div>
 </footer>
+<script src="data/stats.js"></script>
+<script src="data/map.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -683,7 +685,9 @@ function onName() {
 
 async function boot() {
   try {
-    [S, M] = await Promise.all([getJSON('data/stats.json'), getJSON('data/map.json')]);
+    // data/*.js 가 먼저 읽혀 있으면 그대로 쓴다(파일을 더블클릭해 열 때). 없으면 JSON 을 받아 온다.
+    const D = window.SURNAME_MAP_DATA || {};
+    [S, M] = await Promise.all([D.stats || getJSON('data/stats.json'), D.map || getJSON('data/map.json')]);
   } catch (e) {
     msg('자료를 불러오지 못했어요. 페이지를 새로 고쳐 주세요.');
     return;

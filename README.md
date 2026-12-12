@@ -16,13 +16,13 @@
 
 ## 실행
 
-빌드 도구 없이 정적 파일로 돌아가요.
+- **내 컴퓨터에서:** GitHub에서 **Code → Download ZIP**으로 받아 압축을 풀고, `index.html`을 더블클릭하면 브라우저에서 열려요. 설치할 것은 없어요. 인터넷이 안 되면 글꼴만 기본 글꼴로 바뀌어요.
+- **인터넷 주소로:** 저장소 **Settings → Pages**에서 Branch를 `main`, 폴더를 `/ (root)`로 저장하면 `https://<계정>.github.io/<저장소>/` 에서 열려요.
+- **로컬 서버로:** 아래처럼 띄우고 `http://localhost:8000` 을 열어도 돼요.
 
 ```bash
 python3 -m http.server 8000
 ```
-
-브라우저에서 `http://localhost:8000` 을 열면 돼요.
 
 ## 자료
 
@@ -36,7 +36,7 @@ python3 -m http.server 8000
 - SGIS 인구 자료는 국가데이터처(옛 통계청)가 공공데이터포털에 올린 2015 인구주택총조사 결과로, 이용허락범위는 "제한 없음"이에요.
 - 경계 자료는 통계청 자료를 단순화한 것으로, 원저장소에 "KOSTAT: Free to share or remix"라고 되어 있어요.
 
-앱이 읽는 `data/stats.json`, `data/map.json` 은 원자료에서 만들어요.
+앱이 읽는 `data/stats.js`, `data/map.js` 는 원자료에서 만들어요. 같은 내용의 `data/stats.json`, `data/map.json` 도 함께 만들어요. 파일을 더블클릭해 열면 브라우저가 JSON을 읽지 못해서, 페이지는 `.js` 를 먼저 읽고 없으면 `.json` 을 받아 와요.
 
 ```bash
 python3 scripts/build_data.py
