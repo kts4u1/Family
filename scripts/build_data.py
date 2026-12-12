@@ -5,17 +5,20 @@
   sgis_surname_2015.csv  성씨, 성씨분포시군구명, 인구수(구간)
   sgis_clan_2015.csv     성씨, 본관, 성씨분포시군구명, 인구수(구간)
   kostat_municipalities_2013_simple.geojson  통계청 센서스용 시군구 경계(2013)
+  kosis_DT_1IN15SB_2015.csv  KOSIS 성씨ㆍ본관별 인구(전국·시도, 정확한 숫자). 없으면 건너뛴다.
 
 출력 (data/)
-  stats.json  시군구 목록, 성씨·본관별 시군구 인구 구간
+  stats.json  시군구 목록, 성씨·본관별 시군구 인구 구간, 전국·시도별 정확한 인구
   map.json    시군구 경계를 미리 투영한 SVG 경로
 
 실행: python3 scripts/build_data.py
 """
 import csv
+import io
 import json
 import math
 import re
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -53,10 +56,85 @@ def read_csv(name):
         return list(csv.DictReader(f))
 
 
+# KOSIS 파일의 시도 이름(현재 이름) → 2015년 자료의 시도 이름
+SIDO_ALIAS = {"강원특별자치도": "강원도", "전북특별자치도": "전라북도"}
+# '김(金)', '황보(皇甫)', '설(?)' 처럼 한글 성 + 괄호 속 한자. 본관은 괄호 안이 한글이라 걸리지 않는다.
+SURNAME_RE = re.compile(r"([가-힣]{1,2})\(([\u3400-\u9fff\uf900-\ufaff]{1,2}|\?)\)")
+
+
+def nfc(s):
+    # 원자료에 섞인 호환용 한자(예: U+F9E1 李)를 표준 한자(U+674E 李)로 맞춘다
+    return unicodedata.normalize("NFC", s.strip())
+
+
 def split_surname(label):
     """'김(金)' → ('김', '金')"""
-    m = re.fullmatch(r"(.+)\((.+)\)", label.strip())
-    return (m.group(1), m.group(2)) if m else (label.strip(), "")
+    m = re.fullmatch(r"(.+)\((.+)\)", nfc(label))
+    return (m.group(1), m.group(2)) if m else (nfc(label), "")
+
+
+def read_kosis(sido_names):
+    """KOSIS 성씨ㆍ본관별 인구 CSV(코드 없이 받은 것)를 읽는다.
+
+    행은 '성씨, 본관별', '행정구역별', 값 순서다. 2레벨까지 받으면 본관 행이 자기 성씨 행 바로 뒤에 온다.
+    인원이 적은 칸은 KOSIS가 공개하지 않아 행 자체가 없다. 그런 칸은 None으로 둔다.
+    """
+    path = RAW / "kosis_DT_1IN15SB_2015.csv"
+    if not path.exists():
+        return None
+    raw = path.read_bytes()
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            text = raw.decode(enc)
+            break
+        except UnicodeDecodeError:
+            continue
+    rows = list(csv.reader(io.StringIO(text)))[1:]
+    cols = ["전국"] + sido_names
+    # 같은 이름이 여러 성씨 아래 본관으로 나올 수 있어, 이름이 바뀌거나 '전국' 행이 오면 새 항목으로 본다
+    order, vec = [], {}
+    last = None
+    for label, region, value in rows:
+        label, region = nfc(label), SIDO_ALIAS.get(region.strip(), region.strip())
+        if region not in cols:
+            raise SystemExit(f"모르는 행정구역: {region}")
+        if label != last or region == "전국":
+            order.append(label)
+            vec[len(order) - 1] = [None] * len(cols)
+            last = label
+        vec[len(order) - 1][cols.index(region)] = int(value)
+
+    total = vec[order.index("계")]
+    surnames, clans, other = [], [], None
+    parent = None
+    named_sum = 0
+    for i, label in enumerate(order):
+        if label == "계":
+            continue
+        m = SURNAME_RE.fullmatch(label)
+        if m:
+            parent = {"k": m.group(1), "h": m.group(2), "n": vec[i]}
+            surnames.append(parent)
+            named_sum += vec[i][0] or 0
+        elif label == "기타" and i == len(order) - 1 and named_sum + (vec[i][0] or 0) == total[0]:
+            other = vec[i]
+        elif parent is not None:
+            clans.append({"k": parent["k"], "h": parent["h"], "c": label, "n": vec[i]})
+        else:
+            raise SystemExit(f"성씨 앞에 나온 행: {label}")
+    if sum(s["n"][0] for s in surnames) + (other[0] if other else 0) != total[0]:
+        raise SystemExit("KOSIS 성씨 인구 합계가 전체와 맞지 않음")
+    return {
+        "source": {
+            "name": "KOSIS 성씨ㆍ본관별 인구 - 시군구 (DT_1IN15SB), 2015 인구주택총조사",
+            "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1IN15SB",
+        },
+        "cols": cols,
+        "total": total,
+        "other": other,
+        "surnames": sorted(surnames, key=lambda s: (s["k"], s["h"])),
+        "clans": clans,
+    }
 
 
 def map_name(code, name):
@@ -116,7 +194,7 @@ def build():
     clans = []
     for (label, clan), d in series(clan_rows, lambda r: (r["성씨"], r["본관"].strip())).items():
         ko, hanja = split_surname(label)
-        clans.append({"k": ko, "h": hanja, "c": clan, "d": "".join(d)})
+        clans.append({"k": ko, "h": hanja, "c": nfc(clan), "d": "".join(d)})
     clans.sort(key=lambda c: (c["k"], c["h"], c["c"]))
 
     stats = {
@@ -130,7 +208,14 @@ def build():
         "regions": regions,
         "surnames": surnames,
         "clans": clans,
+        "exact": read_kosis(list(SIDO.values())),
     }
+    ex = stats["exact"]
+    if ex:
+        have = {(s["k"], s["h"]) for s in ex["surnames"]}
+        lost = [(s["k"], s["h"]) for s in surnames if (s["k"], s["h"]) not in have]
+        if lost:
+            raise SystemExit(f"SGIS 성씨가 KOSIS에 없음: {lost}")
     (OUT / "stats.json").write_text(json.dumps(stats, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     # 등거리 원통 투영(위도 36도 기준) 후 너비 1000으로 맞춘다
@@ -176,6 +261,8 @@ def build():
     (OUT / "map.json").write_text(json.dumps(mp, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     print(f"시군구 {len(regions)}곳, 성씨 {len(surnames)}개, 본관 {len(clans)}개, 지도 {width}x{height}")
+    if ex:
+        print(f"KOSIS 정확한 인구: 성씨 {len(ex['surnames'])}개, 본관 {len(ex['clans'])}개, 전체 {ex['total'][0]:,}명")
     for name in ("stats.json", "map.json"):
         print(f"  data/{name}: {(OUT / name).stat().st_size / 1024:.0f} KB")
 
