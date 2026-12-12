@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>성씨 본관 지도</title>
-<meta name="claude:search" content="이름이나 성씨를 넣고 본관을 고르면, 2015년 인구주택총조사의 성씨 153개·본관 1,011개 전국·시도별 정확한 인구와 시군구별 인구 구간을 남한 지도에 색으로 보여주는 도구입니다. 붉은 도장 모양의 한자 성씨, 전국 인구·순위·비율, 시도별 인구 막대, 본관별 비교 막대가 함께 나옵니다. 성씨 분포 지도, 본관 찾기, 족보 앱의 첫 화면에 해당합니다.">
+<meta name="description" content="이름이나 '김해 김씨'처럼 본관을 넣으면 2015년 인구주택총조사의 성씨 153개·본관 1,011개 인구와 사는 곳을 지도로 보여줘요.">
+<meta name="claude:search" content="이름이나 '김해 김씨' 같은 본관을 넣으면 2015년 인구주택총조사의 성씨 153개·본관 1,011개 전국·시도별 정확한 인구와 시군구별 인구 구간을 남한 지도에 색으로 보여주는 도구입니다. 붉은 도장 모양의 한자 성씨, 전국 인구·순위·비율, 한 줄 요약, 시도별 인구 막대, 본관별 비교 막대가 함께 나옵니다. 지도는 시도 확대, 지명, 시도 경계선, 울릉도·독도와 백령도 삽입도, 범례 색 강조를 지원합니다. 성씨 분포 지도, 본관 찾기, 성씨 통계.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23c8352a'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' fill='white' font-family='serif'%3E%E5%A7%93%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=Noto+Serif+KR:wght@700;900&display=swap">
@@ -87,8 +89,10 @@ svg{display:block;width:100%;height:auto;aspect-ratio:1000/1354;max-height:84vh}
 .seal{flex:none;width:92px;height:92px;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:58px;font-weight:900;border-radius:10px;box-shadow:inset 0 0 0 4px var(--accent),inset 0 0 0 6px rgba(255,255,255,.75)}
 .seal.two{font-size:38px;line-height:1}
 .sub{color:var(--mute);margin-top:6px}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px 12px;margin-top:24px;border-top:1px solid var(--line);padding-top:18px}
-.fig b{display:block;font-size:clamp(26px,3.4vw,36px);line-height:1.1}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:16px 12px;margin-top:24px;border-top:1px solid var(--line);padding-top:18px}
+.fig b{display:block;font-size:clamp(26px,3.4vw,36px);line-height:1.1;white-space:nowrap}
+.sum{margin-top:16px;max-width:52ch}
+.nw{white-space:nowrap}
 .fig span{display:block;font-size:14px;color:var(--mute)}
 .fig.hi b{color:var(--accent)}
 .fnote{font-size:14px;color:var(--mute);margin-top:12px}
@@ -120,9 +124,9 @@ footer p{color:var(--ink);font-weight:600}
 <header class="band">
  <div class="wrap">
   <h1>성씨·본관 지도</h1>
-  <p class="lede">이름을 넣고 본관을 고르면, 2015년 인구주택총조사에서 같은 성씨·본관이 몇 명이고 어디에 많이 살았는지 보여줘요.</p>
+  <p class="lede">이름이나 "김해 김씨"처럼 본관을 넣으면, 2015년 인구주택총조사에서 같은 성씨·본관이 몇 명이고 어디에 많이 살았는지 보여줘요.</p>
   <form id="f">
-   <div class="field"><label for="name">이름</label><input id="name" autocomplete="off" placeholder="예: 김민준"></div>
+   <div class="field"><label for="name">이름이나 본관</label><input id="name" autocomplete="off" placeholder="예: 김민준, 김해 김씨"></div>
    <div class="field"><label for="pick">또는 성씨 목록에서</label><select id="pick"><option value="">불러오는 중…</option></select></div>
   </form>
   <div id="hanja" class="chips"></div>
@@ -147,6 +151,7 @@ footer p{color:var(--ink);font-weight:600}
   <aside>
    <div class="who"><div class="seal" id="seal" aria-hidden="true"></div><div><h2 id="who"></h2><p class="sub" id="whoSub"></p></div></div>
    <div class="figs" id="figs"></div>
+   <p class="sum" id="sum" hidden></p>
    <p class="fnote" id="fnote" hidden></p>
    <h3 id="topH"></h3>
    <ol id="top"></ol>
@@ -189,7 +194,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY = 'family.surnameMap.v1';
 const RATIO = [0.5, 0.75, 0.9, 1.1, 1.5];
-const RATIO_LABEL = ['평균의 0.5배 미만', '0.5~0.75배', '0.75~0.9배', '평균 수준', '1.1~1.5배', '1.5배 이상'];
+const RATIO_LABEL = ['0.5배 미만', '0.5~0.75배', '0.75~0.9배', '평균 수준', '1.1~1.5배', '1.5배 이상'];
 const num = n => n.toLocaleString('ko-KR');
 const man = n => n < 1e4 ? `${num(n)}명` : n < 1e6 ? `${(n / 1e4).toFixed(1).replace(/\.0$/, '')}만 명` : `${num(Math.round(n / 1e4))}만 명`;
 const pct = x => x >= 0.1 ? `${(x * 100).toFixed(1)}%` : x >= 0.001 ? `${(x * 100).toFixed(2)}%` : `${(x * 100).toFixed(3)}%`;
@@ -197,13 +202,25 @@ const hlabel = x => x.h === '?' ? `${x.k}(한자 깨짐)` : `${x.k}(${x.h})`;
 const ratioClass = r => r == null ? -1 : RATIO.filter(t => r >= t).length;
 
 let S = null, M = null, X = null, LIST = [], RSIDO = [], picked = -1;
+let nameIsClan = false;
 let zoom = -1, VB = [0, 0, 1000, 1354], anim = 0, MODE = '', hovI = -1, hlPin = '', legendMode = '';
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sidoIdx = name => M.sido.findIndex(s => s.n === name);
 let state = {k: '김', h: '金', c: '', name: '', mode: ''};
 
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) } catch { return null } };
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)) } catch {} };
+// 보던 화면을 주소(#k=김&h=金&c=김해&m=sido&z=15)에도 남겨 링크로 나눌 수 있게
+const toHash = () => {
+  const q = new URLSearchParams({k: state.k, h: state.h});
+  if (state.c) q.set('c', state.c);
+  if (state.mode) q.set('m', state.mode);
+  if (zoom >= 0) q.set('z', String(zoom));
+  return '#' + q.toString();
+};
+const save = () => {
+  try { localStorage.setItem(KEY, JSON.stringify(state)) } catch {}
+  try { if (location.hash !== toHash()) history.replaceState(null, '', toHash()) } catch {}
+};
 const msg = t => { $('msg').textContent = t };
 const getJSON = async url => { const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status); return r.json() };
 const chip = (t, v, on, label) => `<button type="button" class="chip" data-t="${t}" data-v="${esc(v)}" aria-pressed="${on}">${esc(label)}</button>`;
@@ -273,13 +290,14 @@ function zoomBox(z) {
   return [(x0 + x1 - w) / 2, (y0 + y1 - h) / 2, w, h];
 }
 
-function setZoom(z) {
+function setZoom(z, instant) {
   zoom = z;
+  save();
   $('zoom').value = String(z);
   for (const p of $('shapes').children) p.classList.toggle('dim', z >= 0 && M.shapes[+p.dataset.i].s !== z);
   const to = zoomBox(z), from = VB.slice();
   cancelAnimationFrame(anim);
-  if (reduced()) { setVB(to); drawLabels(); return; }
+  if (instant || reduced()) { setVB(to); drawLabels(); return; }
   $('labels').innerHTML = '';
   const t0 = performance.now();
   const step = now => {
@@ -357,7 +375,7 @@ function setHL(v) {
 function renderControls(it) {
   const nm = state.name || '';
   let opts = LIST.filter(x => x.k === state.k);
-  if (nm) for (const x of LIST) if ((x.k === nm[0] || x.k === nm.slice(0, 2)) && !opts.includes(x)) opts.push(x);
+  if (nm && !nameIsClan) for (const x of LIST) if ((x.k === nm[0] || x.k === nm.slice(0, 2)) && !opts.includes(x)) opts.push(x);
   const label = opts.some(x => x.k !== state.k) ? '성씨' : '한자';
   $('hanja').innerHTML = opts.length > 1
     ? `<span class="cl">${label}</span>` + opts.map(x => chip('h', x.k + '|' + x.h, same(x, state), hlabel(x))).join('') : '';
@@ -406,7 +424,8 @@ function renderWho(v) {
   $('seal').textContent = it.h === '?' ? it.k : it.h;
   $('seal').className = 'seal' + ((it.h === '?' ? it.k : it.h).length > 1 ? ' two' : '');
   $('who').textContent = !state.c ? `${it.k}씨` : state.c === '기타' ? `${it.k}씨 그 밖의 본관` : `${state.c} ${it.k}씨`;
-  $('whoSub').textContent = `${hlabel(it)} · ${!state.c ? '모든 본관을 합친 인구' : state.c === '기타' ? '따로 집계되지 않은 본관을 합친 인구' : '본관 ' + state.c} · 2015년`;
+  $('whoSub').innerHTML = [hlabel(it), !state.c ? '모든 본관을 합친 인구' : state.c === '기타' ? '따로 집계되지 않은 본관을 합친 인구' : '본관 ' + state.c, '2015년']
+    .map(s => `<span class="nw">${esc(s)}</span>`).join(' · ');
 
   const figs = [];
   let note = '';
@@ -431,6 +450,20 @@ function renderWho(v) {
     note = '이 본관의 정확한 인구는 아직 없어요. 시군구 인구 구간만 있어요.';
   }
   $('figs').innerHTML = figs.map(f => `<div class="fig${f.hi ? ' hi' : ''}"><b>${esc(f.b)}</b><span>${esc(f.s)}</span></div>`).join('');
+  // 한 줄 요약: 가장 많이 사는 시도와 비율이 가장 높은 시도 (시도 이름은 모두 모음으로 끝나 '예요', '로')
+  let sum = '';
+  if (v.vec) {
+    const st = X.cols.slice(1).map((name, j) => ({name, ...sidoStat(v.vec, j + 1)})).filter(s => s.v != null);
+    if (st.length) {
+      const most = st.reduce((a, b) => b.v > a.v ? b : a);
+      const hi = st.reduce((a, b) => b.ratio > a.ratio ? b : a);
+      sum = `가장 많이 사는 곳은 ${most.name}(${num(most.v)}명)예요. `
+        + (hi === most ? `시도 인구 중 비율로 봐도 가장 높아서 전국 평균의 ${hi.ratio.toFixed(1)}배예요.`
+          : `시도 인구 중 비율이 가장 높은 곳은 ${hi.name}로, 전국 평균의 ${hi.ratio.toFixed(1)}배예요.`);
+    }
+  }
+  $('sum').hidden = !sum;
+  $('sum').textContent = sum;
   $('fnote').hidden = !note;
   $('fnote').textContent = note;
 }
@@ -586,11 +619,51 @@ function pickShape(i) {
   showRegion(i);
 }
 
+// "김해 김씨", "김해김씨", "김해 김"처럼 본관과 성씨를 함께 넣었는지 본다. 아니면 null
+function clanQuery(q) {
+  const tokens = q.split(/\s+/);
+  let t;
+  if (/씨$/.test(q)) t = q.replace(/\s+/g, '').replace(/씨$/, '');
+  else if (tokens.length === 2 && LIST.some(x => x.k === tokens[1])) t = tokens.join('');
+  else return null;
+  const sur = LIST.filter(x => t.endsWith(x.k));
+  if (!sur.length) return null;
+  if (sur.some(x => x.k === t)) return {only: LIST.filter(x => x.k === t)};
+  const hits = [];
+  for (const s of sur) {
+    const c = t.slice(0, -s.k.length);
+    const x = clansOf(s).find(y => y.c === c);
+    if (x) hits.push({k: s.k, h: s.h, c, n: x.n[0] || 0});
+  }
+  hits.sort((a, b) => b.n - a.n);
+  if (hits.length) return {hits};
+  const s = [...sur].sort((a, b) => b.k.length - a.k.length)[0];
+  return {miss: t.slice(0, -s.k.length), s: LIST.filter(x => x.k === s.k)};
+}
+
 function onName() {
   const v = $('name').value.trim();
   state.name = v;
   save();
-  if (!v) { msg(''); render(); return; }
+  if (!v) { nameIsClan = false; msg(''); render(); return; }
+  const cq = X ? clanQuery(v) : null;
+  nameIsClan = !!cq;
+  if (cq) {
+    const pick = (k, h, c) => { if (!(state.k === k && state.h === h && state.c === c)) { state.k = k; state.h = h; state.c = c; } };
+    if (cq.hits) {
+      const keep = cq.hits.find(x => same(x, state)) || cq.hits[0];
+      pick(keep.k, keep.h, keep.c);
+      msg(cq.hits.length > 1 ? `‘${keep.c} ${keep.k}씨’는 한자가 ${cq.hits.length}가지예요. 맞는 한자를 골라 주세요.` : '');
+    } else {
+      const list = cq.only || cq.s;
+      const keep = list.find(x => same(x, state)) || [...list].sort((a, b) => (b.ex ? b.ex[0] : 0) - (a.ex ? a.ex[0] : 0))[0];
+      if (!same(keep, state) || cq.miss) pick(keep.k, keep.h, '');
+      msg(cq.miss ? `‘${cq.miss}’ 본관은 ${keep.k}씨 자료에 없어요. 따로 집계되지 않아 '그 밖의 본관'에 들었을 수 있어요.`
+        : list.length > 1 ? `‘${keep.k}’씨는 한자가 ${list.length}가지예요. 맞는 한자를 골라 주세요.` : '');
+    }
+    save(); render();
+    return;
+  }
   const two = LIST.filter(x => x.k === v.slice(0, 2));
   const one = LIST.filter(x => x.k === v[0]);
   const all = [...one, ...two];
@@ -616,7 +689,16 @@ async function boot() {
     return;
   }
   prepare();
-  const saved = load();
+  const hp = new URLSearchParams(location.hash.slice(1));
+  let saved = load();
+  let z0 = -1;
+  if (hp.get('k')) {
+    const k = hp.get('k'), h = (hp.get('h') || '').normalize('NFC');
+    const x = LIST.find(y => y.k === k && (!h || y.h === h));
+    if (x) saved = {k: x.k, h: x.h, c: hp.get('c') || '', mode: hp.get('m') || '', name: ''};
+    const z = Number(hp.get('z'));
+    if (saved && Number.isInteger(z) && z >= 0 && z < M.sido.length) z0 = z;
+  }
   if (saved) {
     saved.h = String(saved.h || '').normalize('NFC');
     if (LIST.some(x => same(x, saved))) state = {...state, ...saved};
@@ -631,6 +713,8 @@ async function boot() {
   drawMap();
   render();
   if (state.name) onName();
+  if (z0 >= 0) setZoom(z0, true);
+  save();
 
   $('name').addEventListener('input', onName);
   $('f').addEventListener('submit', e => e.preventDefault());
@@ -651,7 +735,12 @@ async function boot() {
     if (!b) return;
     const toMap = () => $('map').getBoundingClientRect().top < 0 && $('map').scrollIntoView({block: 'nearest', behavior: reduced() ? 'auto' : 'smooth'});
     if (b.dataset.z) { setZoom(+b.dataset.z); toMap(); return; }
-    if (b.dataset.t === 'h') { [state.k, state.h] = b.dataset.v.split('|'); state.c = ''; msg(''); }
+    if (b.dataset.t === 'h') {
+      const c = state.c;
+      [state.k, state.h] = b.dataset.v.split('|');
+      state.c = c && clansOf(state).some(x => x.c === c) ? c : '';
+      msg('');
+    }
     else if (b.dataset.t === 'c') state.c = b.dataset.v;
     else if (b.dataset.m) state.mode = b.dataset.m;
     else if (b.dataset.r) {
