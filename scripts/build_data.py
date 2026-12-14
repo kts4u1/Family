@@ -21,6 +21,8 @@ import re
 import unicodedata
 from pathlib import Path
 
+import wiki_text
+
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
 OUT = ROOT / "data"
@@ -169,6 +171,85 @@ def write_data(name, obj):
     )
 
 
+def build_info(ex):
+    """위키백과 원문(data/raw/wikipedia.json)에서 성씨·본관 설명을 뽑아 성씨별 파일 data/info/<n>.js 로 쓴다.
+    화면은 고른 성씨의 파일만 불러온다. stats.json 에는 어떤 성씨가 몇 번 파일인지만 적는다."""
+    src = RAW / "wikipedia.json"
+    info_dir = OUT / "info"
+    if not src.exists():
+        return None
+    db = json.loads(src.read_text(encoding="utf-8"))
+    asked, pages = db["asked"], db["pages"]
+    parsed = {}
+
+    def article(title):
+        if title not in parsed:
+            a = wiki_text.parse_article(pages[title])
+            a["t"] = title
+            parsed[title] = a
+        return parsed[title]
+
+    by_k = {}
+    for s in ex["surnames"]:
+        by_k.setdefault(s["k"], set()).add(s["h"])
+    files, kept, skipped = {}, 0, []
+    info_dir.mkdir(exist_ok=True)
+    for old in info_dir.glob("*"):
+        old.unlink()
+    for n, s in enumerate(ex["surnames"]):
+        k, h = s["k"], s["h"]
+        chunk = {"a": {}, "c": {}, "s": ""}
+
+        def accept(title):
+            """같은 한글 성에 한자가 여럿이면(강 姜·康 등) 문서가 밝힌 성 한자가 맞을 때만 쓴다"""
+            a = article(title)
+            if len(by_k[k]) == 1:
+                return True
+            m = re.search(r"([\u3400-\u9fff]{1,2})氏", nfc(a["name"]))
+            # '昌原 仇氏 → 具氏'처럼 한자가 바뀐 본관은 첫 문단에 '具氏'가 나온다
+            return bool(m and m.group(1).endswith(nfc(h))) or nfc(h) + "氏" in nfc(a["lead"][:200])
+
+        def pick(found):
+            """asked 값(제목, 동음이의면 제목 목록) 중 이 한자에 맞는 문서들"""
+            return [t for t in ([found] if isinstance(found, str) else found or []) if accept(t)]
+
+        for c in ex["clans"]:
+            if c["k"] != k or c["h"] != h or c["c"] == "기타":
+                continue
+            found = asked.get(f"{c['c']} {k}씨")
+            titles = pick(found)
+            if titles:
+                # 안동 김씨(구·신)처럼 위키백과가 여러 갈래로 나눈 본관은 제목 목록으로 둔다
+                chunk["c"][c["c"]] = titles[0] if len(titles) == 1 else titles
+                for title in titles:
+                    chunk["a"][title] = article(title)
+            elif found:
+                skipped.append(f"{c['c']} {k}씨({h})")
+        found = asked.get(f"{k} (성씨)")
+        for st in ([found] if isinstance(found, str) else found or []):
+            a = article(st)
+            if len(by_k[k]) == 1 or nfc(h) in nfc(a["name"] + a["lead"][:200]):
+                chunk["s"] = st
+                chunk["a"][st] = a
+                break
+        if not chunk["a"]:
+            continue
+        files[f"{k}|{h}"] = n
+        kept += len(chunk["c"])
+        text = json.dumps(chunk, ensure_ascii=False, separators=(",", ":"))
+        js = text.replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+        (info_dir / f"{n}.js").write_text(
+            "// scripts/build_data.py 가 위키백과(CC BY-SA 4.0) 문서에서 만든 파일이에요.\n"
+            f"((window.SURNAME_MAP_DATA = window.SURNAME_MAP_DATA || {{}}).info = window.SURNAME_MAP_DATA.info || {{}})[{n}] = {js};\n",
+            encoding="utf-8",
+        )
+    size = sum(f.stat().st_size for f in info_dir.glob("*.js")) / 1024
+    print(f"위키백과 설명: 본관 {kept}개, 성씨 파일 {len(files)}개, {size:.0f} KB (한자가 달라 뺀 문서 {len(skipped)}개: {', '.join(skipped)})")
+    if skipped:
+        print("  뺀 문서:", ", ".join(skipped[:20]))
+    return {"fetched": db.get("fetched"), "files": files}
+
+
 def build():
     surname_rows = read_csv("sgis_surname_2015.csv")
     clan_rows = read_csv("sgis_clan_2015.csv")
@@ -252,6 +333,8 @@ def build():
             c["x"] = [p for p in parts if p in kc.get((c["k"], c["h"]), set())]
             if not c["x"] or c["x"][0] != parts[0]:
                 raise SystemExit(f"SGIS 본관을 KOSIS에서 못 찾음: {c['k']}({c['h']}) {c['c']}")
+    if ex:
+        stats["info"] = build_info(ex)
     write_data("stats", stats)
 
     # 먼 섬은 작은 상자(삽입도)에 넣어 본토 가까이 옮긴다. 울릉도와 백령도가 지도를 좌우로

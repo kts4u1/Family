@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>성씨 본관 지도</title>
-<meta name="description" content="이름이나 '김해 김씨'처럼 본관을 넣으면 2015년 인구주택총조사의 성씨 153개·본관 1,011개 인구와 사는 곳을 지도로 보여줘요.">
-<meta name="claude:search" content="이름이나 '김해 김씨' 같은 본관을 넣으면 2015년 인구주택총조사의 성씨 153개·본관 1,011개 전국·시도별 정확한 인구와 시군구별 인구 구간을 남한 지도에 색으로 보여주는 도구입니다. 붉은 도장 모양의 한자 성씨, 전국 인구·순위·비율, 한 줄 요약, 시도별 인구 막대, 본관별 비교 막대가 함께 나옵니다. 지도는 시도 확대, 지명, 시도 경계선, 울릉도·독도와 백령도 삽입도, 범례 색 강조를 지원합니다. 성씨 분포 지도, 본관 찾기, 성씨 통계.">
+<meta name="description" content="이름이나 '김해 김씨'처럼 본관을 넣으면 그 본관의 시조·유래·항렬자와 2015년 인구주택총조사의 인구, 사는 곳을 지도로 보여줘요.">
+<meta name="claude:search" content="이름이나 '김해 김씨' 같은 본관을 넣으면 그 본관의 관향·시조·중시조·집성촌·대표 인물과 유래·역사·분파 설명을 위키백과에서 간추려 보여주고, 이름 글자가 어느 파 몇 세 항렬자인지 찾아주는 도구입니다. 2015년 인구주택총조사의 성씨 153개·본관 1,011개 전국·시도별 정확한 인구와 시군구별 인구 구간을 남한 지도에 색으로 보여주며, 시도 확대, 본관별 비교 막대, 링크 공유를 지원합니다. 본관 찾기, 시조, 항렬자, 성씨 분포 지도, 성씨 통계.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23c8352a'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' fill='white' font-family='serif'%3E%E5%A7%93%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -110,6 +110,40 @@ ol button:hover{border-color:var(--accent)}
 .row.me{font-weight:600}.row.me .n{color:var(--ink)}.row.me .bar{background:var(--accent)}
 .list{max-width:820px;margin-top:16px}
 section.band{border-top:1px solid var(--line)}
+#infoBand .wrap{max-width:1240px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:14px 28px;margin:22px 0 0;max-width:980px}
+.facts div{border-top:2px solid var(--accent);padding-top:8px}
+.facts dt{font-size:14px;color:var(--mute)}
+.facts dd{margin:2px 0 0}
+.facts div.wide{grid-column:1/-1;max-width:820px}
+.alts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.alts span{color:var(--mute);font-size:14px;margin-right:4px}
+.alts button{font:inherit;font-size:15px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.alts button:hover{border-color:var(--accent)}
+.alts button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);font-weight:600}
+.leadp{font-size:17px;max-width:68ch;margin-top:24px}
+.hang{margin-top:24px;padding:16px 18px;border-radius:10px;background:var(--soft);max-width:820px}
+.hang h3{margin:0 0 6px}
+.hang ul{margin:8px 0 6px;padding-left:1.2em;display:grid;gap:4px}
+.hang .note{color:var(--mute)}
+.secs{margin-top:24px;max-width:820px}
+.secs details{border-top:1px solid var(--line)}
+.secs details:last-child{border-bottom:1px solid var(--line)}
+.secs summary{cursor:pointer;font-weight:600;font-size:17px;padding:14px 0;min-height:44px}
+.secs p{margin:0 0 10px;max-width:68ch}
+.secs ul{margin:0 0 12px;padding-left:1.2em;display:grid;gap:3px;max-width:68ch}
+.secs h4{margin:16px 0 6px;font-size:15px}
+.secs .more{color:var(--mute);font-size:14px}
+.secs details.br{border:0;margin:0 0 4px}
+.secs details.br>summary{font-size:15px;padding:8px 0;min-height:40px}
+.secs details.br>summary small{color:var(--mute);font-weight:400;margin-left:6px}
+.gens{list-style:none;padding:0;margin:0 0 10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
+.gens li{border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:14px;line-height:1.35}
+.gens li span{display:block;color:var(--mute);font-size:12px}
+.gens li.hit{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);font-weight:600}
+.src{font-size:14px;color:var(--mute);margin-top:20px;max-width:80ch}
+.src a{margin-right:12px}
+.more-link{margin-top:14px}
 section .sub{max-width:62ch}
 footer.band{background:light-dark(#f4f6f9,#141920);color:var(--mute);font-size:14px}
 footer ul{margin:10px 0 0;padding-left:1.2em;display:grid;gap:4px;max-width:80ch}
@@ -124,9 +158,9 @@ footer p{color:var(--ink);font-weight:600}
 <header class="band">
  <div class="wrap">
   <h1>성씨·본관 지도</h1>
-  <p class="lede">이름이나 "김해 김씨"처럼 본관을 넣으면, 2015년 인구주택총조사에서 같은 성씨·본관이 몇 명이고 어디에 많이 살았는지 보여줘요.</p>
+  <p class="lede">"김해 김현수"처럼 본관과 이름을 넣으면, 시조·유래·역사 같은 본관 이야기와 이름 글자가 맞는 항렬자를 찾아주고, 같은 성씨·본관이 몇 명이고 어디에 많이 사는지(2015년 인구주택총조사) 보여줘요. 이름만 넣고 본관은 아래에서 골라도 돼요.</p>
   <form id="f">
-   <div class="field"><label for="name">이름이나 본관</label><input id="name" autocomplete="off" placeholder="예: 김민준, 김해 김씨"></div>
+   <div class="field"><label for="name">본관과 이름</label><input id="name" autocomplete="off" placeholder="예: 김해 김현수, 김민준, 밀양 박씨"></div>
    <div class="field"><label for="pick">또는 성씨 목록에서</label><select id="pick"><option value="">불러오는 중…</option></select></div>
   </form>
   <div id="hanja" class="chips"></div>
@@ -134,7 +168,20 @@ footer p{color:var(--ink);font-weight:600}
   <p id="msg" class="msg" role="status">자료를 불러오는 중이에요…</p>
  </div>
 </header>
-<main class="band">
+<section class="band" id="infoBand" hidden>
+ <div class="wrap">
+  <h2 id="infoH"></h2>
+  <p class="sub" id="infoSub"></p>
+  <div class="alts" id="infoAlts" hidden></div>
+  <dl class="facts" id="facts"></dl>
+  <div class="hang" id="hang" hidden></div>
+  <p class="leadp" id="infoLead"></p>
+  <div class="secs" id="secs"></div>
+  <p class="src" id="infoSrc"></p>
+  <p class="more-link"><button type="button" class="lnk" data-go="mapBand">인구와 사는 곳 지도 보기 ↓</button></p>
+ </div>
+</section>
+<main class="band" id="mapBand">
  <div class="wrap grid">
   <div>
    <div class="mapbar">
@@ -180,6 +227,7 @@ footer p{color:var(--ink);font-weight:600}
   <ul>
    <li>정확한 인구: KOSIS <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&amp;tblId=DT_1IN15SB">성씨ㆍ본관별 인구 - 시군구</a>(DT_1IN15SB), 2015 인구주택총조사. 성씨 153개와 본관 1,011개의 전국·시도 값이에요.</li>
    <li>시군구 인구 구간: 국가데이터처(옛 통계청) SGIS 성씨분포 <a href="https://www.data.go.kr/data/15143907/fileData.do">성씨인구</a>·<a href="https://www.data.go.kr/data/15143908/fileData.do">본관인구</a>. 공공데이터포털, 이용허락 제한 없음. 인구가 많은 51개 성씨와 98개 본관만 있고, 숫자 대신 "1만~10만 명" 같은 구간으로만 공개돼요.</li>
+   <li>본관 이야기: 한국어 위키백과의 성씨·본관 문서(CC BY-SA 4.0)를 받아 간추렸어요. 문서마다 제목과 링크를 함께 적었어요. 위키백과는 누구나 고칠 수 있어 틀린 내용이 있을 수 있으니, 문중 자료와 함께 보세요.</li>
    <li>지도: 통계청 센서스용 행정구역경계 2013년판(southkorea-maps 단순화본). 울릉도·독도와 백령도·대청도는 지도가 너무 넓어지지 않게 작은 상자에 넣어 본토 가까이 옮겼어요. 독도는 단순화한 경계 자료에서 빠져 있어서, 울릉군에 속한 작은 점으로 그려 넣었어요.</li>
    <li>SGIS 본관 이름은 KOSIS와 조금 달라요. 예를 들어 SGIS의 ‘진주(진양)’은 KOSIS의 진주·진양 두 본관을 합친 자료라, 이런 본관은 시군구 지도가 합계로 나와요.</li>
    <li>인원이 적은 시도 칸은 KOSIS가 공개하지 않아 "비공개"로 표시해요. 따로 집계되지 않은 성씨와 본관은 "기타"로 묶여 있어요.</li>
@@ -205,6 +253,7 @@ const ratioClass = r => r == null ? -1 : RATIO.filter(t => r >= t).length;
 
 let S = null, M = null, X = null, LIST = [], RSIDO = [], picked = -1;
 let nameIsClan = false;
+let person = '';  // 입력에서 본관을 뺀 사람 이름(예: '김해 김현수' → '김현수')
 let zoom = -1, VB = [0, 0, 1000, 1354], anim = 0, MODE = '', hovI = -1, hlPin = '', legendMode = '';
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sidoIdx = name => M.sido.findIndex(s => s.n === name);
@@ -227,6 +276,9 @@ const msg = t => { $('msg').textContent = t };
 const getJSON = async url => { const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status); return r.json() };
 const chip = (t, v, on, label) => `<button type="button" class="chip" data-t="${t}" data-v="${esc(v)}" aria-pressed="${on}">${esc(label)}</button>`;
 const same = (a, b) => a.k === b.k && a.h === b.h;
+const byPop = (a, b) => (b.ex ? b.ex[0] : 0) - (a.ex ? a.ex[0] : 0);
+// 받침이 있으면 앞의 조사, 없으면 뒤의 조사 (과/와, 이/가)
+const josa = (w, a, b) => { const c = (w || '').charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c <= 11171 && c % 28 ? a : b; };
 
 function prepare() {
   X = S.exact || null;
@@ -375,9 +427,9 @@ function setHL(v) {
 }
 
 function renderControls(it) {
-  const nm = state.name || '';
-  let opts = LIST.filter(x => x.k === state.k);
-  if (nm && !nameIsClan) for (const x of LIST) if ((x.k === nm[0] || x.k === nm.slice(0, 2)) && !opts.includes(x)) opts.push(x);
+  const nm = person;
+  let opts = LIST.filter(x => x.k === state.k).sort(byPop);
+  if (nm) for (const x of LIST) if ((x.k === nm[0] || x.k === nm.slice(0, 2)) && !opts.includes(x)) opts.push(x);
   const label = opts.some(x => x.k !== state.k) ? '성씨' : '한자';
   $('hanja').innerHTML = opts.length > 1
     ? `<span class="cl">${label}</span>` + opts.map(x => chip('h', x.k + '|' + x.h, same(x, state), hlabel(x))).join('') : '';
@@ -563,6 +615,162 @@ function renderCmp(v) {
   } else band.hidden = true;
 }
 
+// ---- 본관 이야기 (위키백과) ----
+const INFO = {};
+let infoKey = '';
+let infoAlt = 0, infoClan = '';  // 한 본관이 위키백과에서 여러 갈래(구·신 안동 김씨 등)로 나뉠 때 고른 갈래
+const titlesOf = (ch, c) => { const v = ch && ch.c[c]; return !v ? [] : Array.isArray(v) ? v : [v]; };
+const infoFile = it => { const f = S.info && S.info.files[`${it.k}|${it.h}`]; return f == null ? -1 : f; };
+const wikiURL = t => 'https://ko.wikipedia.org/wiki/' + encodeURIComponent(t.replace(/ /g, '_'));
+const ekURL = q => 'https://encykorea.aks.ac.kr/Article/Search?query=' + encodeURIComponent(q);
+const wikiSearch = q => 'https://ko.wikipedia.org/w/index.php?search=' + encodeURIComponent(q);
+
+// 성씨 하나의 설명 파일(data/info/<n>.js)을 필요할 때 불러온다. 스크립트가 막히면 JSON으로.
+// 성씨별 설명 파일은 <script>로 읽는다(파일을 더블클릭해 열어도 된다). 못 읽으면 false 로 적어 다시 묻지 않는다.
+function loadInfo(n) {
+  if (n < 0) return Promise.resolve(null);
+  if (INFO[n] !== undefined) return Promise.resolve(INFO[n]);
+  const got = () => (window.SURNAME_MAP_DATA && window.SURNAME_MAP_DATA.info || {})[n];
+  if (got()) return Promise.resolve(INFO[n] = got());
+  return new Promise(res => {
+    const s = document.createElement('script');
+    s.src = `data/info/${n}.js`;
+    s.onload = () => res(INFO[n] = got() || false);
+    s.onerror = () => res(INFO[n] = false);
+    document.head.appendChild(s);
+  });
+}
+
+// 이름에서 성을 뺀 부분(한글 1~3자)
+function givenName(it) {
+  const nm = person.replace(/\s+/g, '');
+  if (!nm || !nm.startsWith(it.k)) return '';
+  const g = nm.slice(it.k.length);
+  return /^[가-힣]{1,3}$/.test(g) ? g : '';
+}
+
+// 항렬자표에서 이름 글자와 같은 항렬자. pos 1은 이름 첫째 글자, 2는 둘째 글자, 0은 자리를 모름
+function hangMatches(hr, given) {
+  const g = [...given], out = [];
+  for (const br of hr) for (const [gen, items] of br.g) for (const [ko, hj, pos] of items) {
+    const at = g.length === 1 ? (g[0] === ko ? 0 : -1)
+      : pos === 1 ? (g[0] === ko ? 0 : -1) : pos === 2 ? (g[1] === ko ? 1 : -1) : g.indexOf(ko);
+    if (at >= 0) out.push({br: br.p, gen, ko, hj, pos});
+  }
+  return out;
+}
+const itemLabel = (ko, hj, pos) => pos === 2 ? `○${ko}(${hj})` : pos === 1 ? `${ko}○(${hj})` : `${ko}(${hj})`;
+const brShort = p => { const m = (p || '').match(/^([^(,]+)(?:\(([^,)]*))?/); return m ? (m[1] + (m[2] ? `(${m[2]})` : '')).trim() : (p || ''); };
+
+function blocksHTML(bs) {
+  return bs.map(b => b.h ? `<h4>${esc(b.h)}</h4>` : b.ul ? `<ul>${b.ul.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`
+    : b.more ? `<p class="more">이 밖에 ${num(b.more)}개 항목은 위키백과 문서에서 볼 수 있어요.</p>` : `<p>${esc(b.p)}</p>`).join('');
+}
+
+function hrHTML(hr, hits) {
+  const hit = new Set(hits.map(m => m.br + '|' + m.gen));
+  return '<p class="more">○ 자리에 이름의 다른 글자가 들어가요. 세(世)는 시조나 파조를 1세로 센 대수예요.</p>'
+    // 파마다 접어 두고, 이름 글자가 맞는 파(또는 파가 하나뿐이면 그 파)만 펼친다
+    + hr.map(br => {
+      const n = br.g.filter(([gen]) => hit.has(br.p + '|' + gen)).length;
+      return `<details class="br"${n || hr.length === 1 ? ' open' : ''}><summary>${esc(br.p || '파 이름 없음')}<small>${br.g.length}개 항렬${n ? ` · 맞는 곳 ${n}` : ''}</small></summary><ul class="gens">`
+        + br.g.map(([gen, items]) => `<li${hit.has(br.p + '|' + gen) ? ' class="hit"' : ''}><span>${esc(gen)}</span>${esc(items.map(x => itemLabel(...x)).join(' · '))}</li>`).join('')
+        + '</ul></details>';
+    }).join('');
+}
+
+function renderInfo(v) {
+  const {it} = v;
+  const band = $('infoBand');
+  const ck = [it.k, it.h, state.c].join('|');
+  if (ck !== infoClan) { infoClan = ck; infoAlt = 0; }
+  const key = [ck, person, infoAlt].join('|');
+  infoKey = key;
+  if (state.c === '기타') { band.hidden = true; return; }
+  const n = infoFile(it);
+  if (n >= 0 && INFO[n] === undefined) {
+    band.hidden = false;
+    $('infoH').textContent = (state.c ? `${state.c} ${it.k}씨` : `${it.k}씨`) + ' 이야기';
+    $('infoSub').textContent = '설명을 불러오는 중이에요…';
+    for (const id of ['facts', 'infoLead', 'secs', 'infoSrc', 'infoAlts']) $(id).innerHTML = '';
+    $('infoAlts').hidden = true;
+    $('hang').hidden = true;
+    loadInfo(n).then(() => { if (infoKey === key) renderInfo(current()); });
+    return;
+  }
+  showInfo(v, n >= 0 && INFO[n] || null, n >= 0 && INFO[n] === false);
+}
+
+function showInfo(v, ch, failed) {
+  const {it} = v;
+  const c = state.c;
+  const alts = c ? titlesOf(ch, c) : [];
+  const title = c ? alts[Math.min(infoAlt, alts.length - 1)] : (ch && ch.s);
+  const a = title ? ch.a[title] : null;
+  $('infoAlts').hidden = alts.length < 2;
+  $('infoAlts').innerHTML = alts.length < 2 ? '' : `<span>위키백과에서 ${alts.length}갈래로 나눠 써요</span>`
+    + alts.map((x, i) => `<button type="button" data-alt="${i}" aria-pressed="${x === title}">${esc(x)}</button>`).join('');
+  const name = c ? `${c} ${it.k}씨` : `${it.k}(${it.h})씨`;
+  const given = givenName(it);
+  $('infoBand').hidden = false;
+  $('infoH').textContent = `${name} 이야기`;
+  $('infoSub').textContent = a && a.name ? `${a.name} · 위키백과 ‘${title}’ 문서에서 간추렸어요.` : a ? `위키백과 ‘${title}’ 문서에서 간추렸어요.` : '';
+  const facts = a ? [['관향', a.box['관향']], ['시조', a.box['시조']], ['중시조', a.box['중시조']], ['집성촌', a.box['집성촌']], ['대표 인물', a.people]].filter(f => f[1]) : [];
+  // 짧은 것(관향·시조·중시조)은 나란히, 긴 것(집성촌·인물 목록)은 한 줄을 다 쓴다
+  facts.sort((x, y) => (x[1].length > 60) - (y[1].length > 60));
+  $('facts').innerHTML = facts.map(([k, x]) => `<div${x.length > 60 ? ' class="wide"' : ''}><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join('');
+  $('infoLead').textContent = a ? a.lead : '';
+
+  // 항렬자 카드
+  let hang = '', hits = [];
+  if (c && a && a.hr.length) {
+    if (given) {
+      hits = hangMatches(a.hr, given);
+      hang = hits.length
+        ? `<h3>이름 ‘${esc(given)}’${josa(given, '과', '와')} 맞는 항렬자</h3><ul>${hits.slice(0, 8).map(m => `<li><b>${esc(brShort(m.br) || '파 이름 없음')}</b> ${esc(m.gen)} — ${esc(itemLabel(m.ko, m.hj, m.pos))}</li>`).join('')}</ul>`
+          + (hits.length > 8 ? `<p class="note">이 밖에 ${hits.length - 8}곳이 더 있어요.</p>` : '')
+          + '<p class="note">이 파의 사람이라면 표에 적힌 대수일 수 있어요. 같은 소리라도 한자가 다를 수 있고 파마다 항렬자가 달라서, 족보나 문중 자료로 꼭 확인해 보세요.</p>'
+        : `<h3>이름 ‘${esc(given)}’</h3><p class="note">이 문서의 항렬자표(${a.hr.length}개 파)에서 이름 글자를 찾지 못했어요. 항렬자를 쓰지 않은 이름이거나 표에 없는 파일 수 있어요.</p>`;
+    } else {
+      hang = `<h3>항렬자 맞춰 보기</h3><p class="note">위에 이름(예: ${esc(it.k)}민준)을 넣고 본관을 고르면, 이 본관 항렬자표(${a.hr.length}개 파)에서 이름 글자를 찾아 몇 세손인지 짐작해 봐요.</p>`;
+    }
+  } else if (!c && ch && given) {
+    // 본관을 모를 때: 이 성씨의 모든 본관 항렬자표에서 이름 글자 찾기
+    const found = [];
+    for (const cl of Object.keys(ch.c)) {
+      const m = titlesOf(ch, cl).flatMap(t => hangMatches(ch.a[t].hr, given));
+      if (m.length) found.push({cl, m});
+    }
+    const pop = cl => (clansOf(it).find(x => x.c === cl) || {n: [0]}).n[0] || 0;
+    found.sort((x, y) => pop(y.cl) - pop(x.cl));
+    hang = found.length
+      ? `<h3>이름 ‘${esc(given)}’의 글자가 항렬자인 본관</h3><ul>${found.slice(0, 8).map(f => `<li><button type="button" class="lnk" data-t="c" data-v="${esc(f.cl)}">${esc(f.cl)} ${esc(it.k)}씨</button> · ${esc(brShort(f.m[0].br) || '')} ${esc(f.m[0].gen)} — ${esc(itemLabel(f.m[0].ko, f.m[0].hj, f.m[0].pos))}${f.m.length > 1 ? ` 외 ${f.m.length - 1}곳` : ''}</li>`).join('')}</ul>`
+        + (found.length > 8 ? `<p class="note">이 밖에 ${found.length - 8}개 본관이 더 있어요.</p>` : '')
+        + '<p class="note">위키백과에 항렬자표가 있는 본관만 찾아봤어요. 같은 글자를 쓰는 본관이 여럿일 수 있으니 참고만 하세요.</p>'
+      : `<h3>이름 ‘${esc(given)}’</h3><p class="note">위키백과에 항렬자표가 있는 ${esc(it.k)}씨 본관에서 이름 글자를 찾지 못했어요.</p>`;
+  }
+  $('hang').hidden = !hang;
+  $('hang').innerHTML = hang;
+
+  // 문단들
+  let secs = '';
+  if (a) {
+    secs = a.sec.map((s, i) => `<details${i === 0 ? ' open' : ''}><summary>${esc(s.h)}</summary>${blocksHTML(s.b)}</details>`).join('');
+    if (a.hr.length) secs += `<details${hits.length ? ' open' : ''}><summary>항렬자표 · ${a.hr.length}개 파</summary>${hrHTML(a.hr, hits)}</details>`;
+  }
+  if (!c && ch) {
+    const cls = Object.keys(ch.c).sort((x, y) => ((clansOf(it).find(z => z.c === y) || {n: [0]}).n[0] || 0) - ((clansOf(it).find(z => z.c === x) || {n: [0]}).n[0] || 0));
+    if (cls.length) secs = `<details open><summary>설명이 있는 본관 ${cls.length}개</summary><p class="more">본관을 누르면 그 본관의 시조·유래·항렬자를 보여줘요.</p><ol>${cls.map(x => `<li><button type="button" data-t="c" data-v="${esc(x)}">${esc(x)}</button></li>`).join('')}</ol></details>` + secs;
+  }
+  if (failed) secs = '<p>설명 파일을 불러오지 못했어요. 페이지를 새로 고쳐 보세요.</p>';
+  else if (!a && !secs) secs = `<p>위키백과에서 ‘${esc(c ? c + ' ' + it.k + '씨' : it.k + '씨')}’ 문서를 찾지 못했어요.${c ? '' : ' 본관을 고르면 본관 문서를 찾아봐요.'}</p>`;
+  $('secs').innerHTML = secs;
+  const q = c ? `${c}${it.k}씨` : `${it.k}씨`;
+  $('infoSrc').innerHTML = (a ? `출처: 위키백과 ‘${esc(title)}’ 문서(CC BY-SA 4.0)를 ${esc(S.info.fetched || '')}에 받아 간추렸어요. 위키백과는 누구나 고칠 수 있어 틀린 내용이 있을 수 있어요.<br>`
+    + `<a href="${esc(wikiURL(title))}" target="_blank" rel="noopener">위키백과에서 전체 보기</a>` : `<a href="${esc(wikiSearch(c ? c + ' ' + it.k + '씨' : it.k + '씨'))}" target="_blank" rel="noopener">위키백과에서 찾기</a>`)
+    + `<a href="${esc(ekURL(q))}" target="_blank" rel="noopener">한국민족문화대백과사전에서 찾기</a>`;
+}
+
 function render() {
   const v = current();
   renderControls(v.it);
@@ -571,6 +779,7 @@ function render() {
   renderSide(v);
   renderSido(v);
   renderCmp(v);
+  renderInfo(v);
   showRegion(picked);
 }
 
@@ -622,6 +831,42 @@ function pickShape(i) {
 }
 
 // "김해 김씨", "김해김씨", "김해 김"처럼 본관과 성씨를 함께 넣었는지 본다. 아니면 null
+// "김해 김현수", "김해 김씨 현수", "김해김씨 김현수", "김현수 김해"처럼 본관과 이름을 함께 넣은 경우
+function clanNameQuery(q) {
+  const tk = q.split(/\s+/).filter(Boolean);
+  if (tk.length < 2 || tk.length > 3) return null;
+  const tries = [];
+  if (tk.length === 3) tries.push([tk[0] + tk[1], tk[2]]);
+  else tries.push([tk[0], tk[1]], [tk[1], tk[0]]);
+  for (const [cp, np] of tries) {
+    const hits = [];
+    for (const s of LIST) {
+      let c, given;
+      if (/씨$/.test(cp)) {
+        // 본관 쪽에 성이 붙어 있다: 김해김씨 + 현수 / 김현수
+        const t = cp.replace(/씨$/, '');
+        if (!t.endsWith(s.k) || t.length === s.k.length) continue;
+        c = t.slice(0, -s.k.length);
+        given = np.startsWith(s.k) && np.length > s.k.length ? np.slice(s.k.length) : np;
+      } else {
+        // 본관만 따로: 김해 + 김현수 ('김해 김씨'는 본관 찾기라 여기서 뺀다)
+        if (!np.startsWith(s.k) || np.length - s.k.length < 1 || /씨$/.test(np)) continue;
+        c = cp;
+        given = np.slice(s.k.length);
+      }
+      if (!/^[가-힣]{1,3}$/.test(given)) continue;
+      const x = clansOf(s).find(y => y.c === c && c !== '기타');
+      if (x) hits.push({k: s.k, h: s.h, c, n: x.n[0] || 0, person: s.k + given});
+    }
+    if (hits.length) {
+      // 두 글자 성(남궁)과 외자 성(남)이 모두 맞으면 더 긴 성을 먼저, 그다음 인구 순
+      hits.sort((a, b) => b.k.length - a.k.length || b.n - a.n);
+      return hits.filter(h => h.k === hits[0].k);
+    }
+  }
+  return null;
+}
+
 function clanQuery(q) {
   const tokens = q.split(/\s+/);
   let t;
@@ -647,9 +892,20 @@ function onName() {
   const v = $('name').value.trim();
   state.name = v;
   save();
-  if (!v) { nameIsClan = false; msg(''); render(); return; }
+  if (!v) { nameIsClan = false; person = ''; msg(''); render(); return; }
+  const cn = X ? clanNameQuery(v) : null;
+  if (cn) {
+    nameIsClan = false;
+    const keep = cn.find(x => same(x, state) && x.c === state.c) || cn[0];
+    person = keep.person;
+    state.k = keep.k; state.h = keep.h; state.c = keep.c;
+    msg(cn.length > 1 ? `‘${keep.c} ${keep.k}씨’는 한자가 ${cn.length}가지예요. 맞는 한자를 골라 주세요.` : '');
+    save(); render();
+    return;
+  }
   const cq = X ? clanQuery(v) : null;
   nameIsClan = !!cq;
+  person = cq ? '' : v.replace(/\s+/g, '');
   if (cq) {
     const pick = (k, h, c) => { if (!(state.k === k && state.h === h && state.c === c)) { state.k = k; state.h = h; state.c = c; } };
     if (cq.hits) {
@@ -666,8 +922,9 @@ function onName() {
     save(); render();
     return;
   }
-  const two = LIST.filter(x => x.k === v.slice(0, 2));
-  const one = LIST.filter(x => x.k === v[0]);
+  // 한자가 여럿이면 인구 많은 한자를 먼저 (최 崔 > 催, 정 鄭 > 丁)
+  const two = LIST.filter(x => x.k === v.slice(0, 2)).sort(byPop);
+  const one = LIST.filter(x => x.k === v[0]).sort(byPop);
   const all = [...one, ...two];
   if (!all.length) {
     msg(`‘${v[0]}’씨는 이 자료에 없어요. 따로 집계된 ${LIST.length}개 성씨에 들지 않아 '기타'로 묶였을 수 있어요.`);
@@ -730,11 +987,15 @@ async function boot() {
   $('pick').addEventListener('change', e => {
     const x = LIST[+e.target.value];
     if (!x) return;
-    state.k = x.k; state.h = x.h; state.c = ''; state.name = '';
+    state.k = x.k; state.h = x.h; state.c = ''; state.name = ''; person = ''; nameIsClan = false;
     $('name').value = '';
     msg(''); save(); render();
   });
   document.addEventListener('click', e => {
+    const al = e.target.closest('button[data-alt]');
+    if (al) { infoAlt = +al.dataset.alt; renderInfo(current()); return; }
+    const go = e.target.closest('button[data-go]');
+    if (go) { $(go.dataset.go).scrollIntoView({behavior: reduced() ? 'auto' : 'smooth'}); return; }
     const b = e.target.closest('button[data-t],button[data-m],button[data-r],button[data-z]');
     if (!b) return;
     const toMap = () => $('map').getBoundingClientRect().top < 0 && $('map').scrollIntoView({block: 'nearest', behavior: reduced() ? 'auto' : 'smooth'});
