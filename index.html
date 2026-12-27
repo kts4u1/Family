@@ -977,14 +977,17 @@ function onName() {
 function setupApp() {
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const canSW = 'serviceWorker' in navigator && /^https?:$/.test(location.protocol) && window.isSecureContext;
-  if (!canSW) return;
-  navigator.serviceWorker.register('sw.js').then(() => dataReady).then(showOffline).catch(() => {});
+  const framed = (() => { try { return window.top !== window.self; } catch (e) { return true; } })();
+  if (!canSW || framed) return;  // 다른 페이지 안(미리보기 등)에서는 설치할 수 없다
   const btn = $('install'), help = $('ihelp');
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  navigator.serviceWorker.register('sw.js').then(() => {
+    if (ios && !standalone) btn.hidden = false;  // iOS 는 설치 창이 없어 방법을 알려준다
+    return dataReady;
+  }).then(showOffline).catch(() => {});
   let deferred = null;
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if (!standalone) btn.hidden = false; });
   addEventListener('appinstalled', () => { deferred = null; btn.hidden = true; help.hidden = true; });
-  if (ios && !standalone) btn.hidden = false;  // iOS 는 설치 창이 없어 방법을 알려준다
   btn.addEventListener('click', async () => {
     if (deferred) {
       deferred.prompt();
