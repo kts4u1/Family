@@ -56,6 +56,8 @@ def prestrip(text):
     text = re.sub(r"<ref[^>]*>.*?</ref>", "", text, flags=re.I | re.S)
     text = re.sub(r"<references[^>]*/>", "", text, flags=re.I)
     text = re.sub(r"<gallery[^>]*>.*?</gallery>", "", text, flags=re.I | re.S)
+    # 닫는 대괄호가 하나 빠진 링크: [[이영진], → [[이영진]],
+    text = re.sub(r"\[\[([^\[\]\n]*)\](?!\])", r"[[\1]]", text)
     return text.replace("\ufffc", "")
 
 
@@ -122,6 +124,7 @@ def clean(s, keep_br=False):
     s = re.sub(r"<[^>]+>", "", s)
     s = re.sub(r"\s*class=[\"']?[\w-]+[\"']?>", "", s)  # 반쯤 깨진 HTML 태그
     s = s.replace("'''", "").replace("''", "")
+    s = re.sub(r"\[\[|\]\]|\{\{|\}\}+", "", s)  # 원문에서 짝이 안 맞아 끝까지 남은 괄호
     s = html.unescape(s).replace(" ", " ")
     s = re.sub(r"[ \t]+", " ", s)
     s = re.sub(r" *\n *", "\n", s)
@@ -295,6 +298,10 @@ def hangryeol(body):
 def _gens_from_rows(rows):
     gen_re = re.compile(r"\d+\s*세|\d+\s*代|\d+\s*대")
     gens = []
+
+    def label(cell):
+        return re.sub(r"\s*\n\s*", " · ", cell).strip().lstrip("!").replace("*", "").strip()
+
     # 가로표: 머리줄에 'N세'가 여럿, 아래 줄에 항렬자
     head = [r for r in rows if sum(bool(gen_re.search(c)) for c in r[1]) >= 2]
     if head:
@@ -305,14 +312,14 @@ def _gens_from_rows(rows):
             for n, c in enumerate(cells):
                 items = gen_items(c)
                 if items and n < len(hcells):
-                    gens.append([re.sub(r"\s*\n\s*", " · ", hcells[n]).strip(), items])
+                    gens.append([label(hcells[n]), items])
         return gens
     # 세로표: 줄마다 [N세, 항렬자, ...]
     for _, cells in rows:
         if len(cells) >= 2 and gen_re.search(cells[0]):
             items = [x for c in cells[1:] for x in gen_items(c)]
             if items:
-                gens.append([re.sub(r"\s*\n\s*", " · ", cells[0]).strip(), items])
+                gens.append([label(cells[0]), items])
     return gens
 
 
@@ -411,4 +418,4 @@ def parse_article(text):
         if b:
             sec.append({"h": h, "b": b})
     return {"name": hanja_name(box, lead), "box": {k: v for k, v in box.items() if k not in ("성씨", "인물")},
-            "people": box.get("인물", ""), "lead": lead, "sec": sec, "hr": hr}
+            "people": box.get("인물", "").strip(" ,·"), "lead": lead, "sec": sec, "hr": hr}

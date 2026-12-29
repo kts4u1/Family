@@ -21,6 +21,7 @@ import re
 import unicodedata
 from pathlib import Path
 
+import origin
 import wiki_text
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -171,7 +172,7 @@ def write_data(name, obj):
     )
 
 
-def build_info(ex):
+def build_info(ex, regions):
     """위키백과 원문(data/raw/wikipedia.json)에서 성씨·본관 설명을 뽑아 성씨별 파일 data/info/<n>.js 로 쓴다.
     화면은 고른 성씨의 파일만 불러온다. stats.json 에는 어떤 성씨가 몇 번 파일인지만 적는다."""
     src = RAW / "wikipedia.json"
@@ -186,6 +187,8 @@ def build_info(ex):
         if title not in parsed:
             a = wiki_text.parse_article(pages[title])
             a["t"] = title
+            # 본관이 있는 곳을 지도의 시군구에 잇는다
+            a["o"] = origin.find(a["box"].get("관향") or origin.from_lead(a["lead"]), regions)
             parsed[title] = a
         return parsed[title]
 
@@ -334,7 +337,7 @@ def build():
             if not c["x"] or c["x"][0] != parts[0]:
                 raise SystemExit(f"SGIS 본관을 KOSIS에서 못 찾음: {c['k']}({c['h']}) {c['c']}")
     if ex:
-        stats["info"] = build_info(ex)
+        stats["info"] = build_info(ex, regions)
     write_data("stats", stats)
 
     # 먼 섬은 작은 상자(삽입도)에 넣어 본토 가까이 옮긴다. 울릉도와 백령도가 지도를 좌우로
